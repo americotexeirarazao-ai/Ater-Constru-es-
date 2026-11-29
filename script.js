@@ -83,3 +83,29 @@ window.addEventListener("appinstalled", () => { if (installButton) installButton
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.warn("Service worker:", error)));
 }
+
+
+// Filtros interativos do portefólio.
+const filterButtons = document.querySelectorAll(".filter-chip");
+const projectCards = document.querySelectorAll(".project-card[data-category]");
+filterButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    const filter = button.dataset.filter || "all";
+    filterButtons.forEach(item => {
+      const active = item === button;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    projectCards.forEach(card => {
+      card.hidden = filter !== "all" && card.dataset.category !== filter;
+    });
+  });
+});
+
+// O cabeçalho ganha contraste quando o visitante começa a percorrer a página.
+const siteHeader = document.querySelector(".site-header");
+const updateHeader = () => {
+  if (siteHeader) siteHeader.classList.toggle("is-scrolled", window.scrollY > 24);
+};
+updateHeader();
+window.addEventListener("scroll", updateHeader, { passive: true });
