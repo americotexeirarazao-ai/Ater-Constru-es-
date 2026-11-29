@@ -190,7 +190,7 @@ for update to authenticated using (public.has_ater_permission('projects.update')
 with check (public.has_ater_permission('projects.update'));
 
 -- Operações internas: todas as tabelas permanecem privadas; permissões por função.
-do $
+do $$
 declare spec text[] := array[
  'customers:customers.read:customers.write',
  'teams:teams.read:teams.write',
