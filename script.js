@@ -110,3 +110,48 @@ const updateHeader = () => {
 };
 updateHeader();
 window.addEventListener("scroll", updateHeader, { passive: true });
+
+// Directório público: a vista SQL só devolve profissionais aprovados com consentimento.
+const publicProfessionalsList = document.querySelector("#public-professionals-list");
+if (publicProfessionalsList) {
+  if (!db) {
+    publicProfessionalsList.textContent = "O directório estará disponível assim que a ligação estiver configurada.";
+  } else {
+    db.from("public_professionals")
+      .select("id,code,full_name,phone,specialty,description,zone,neighborhood,years_experience,availability,work_mode")
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        publicProfessionalsList.replaceChildren();
+        if (error) {
+          publicProfessionalsList.textContent = "Não foi possível carregar os profissionais neste momento.";
+          console.warn("Directório público ATER:", error);
+          return;
+        }
+        if (!data || !data.length) {
+          publicProfessionalsList.textContent = "Ainda não existem profissionais aprovados com autorização de divulgação pública.";
+          return;
+        }
+        data.forEach(person => {
+          const card = document.createElement("article");
+          card.className = "professional-public-card";
+          const title = document.createElement("h3");
+          title.textContent = person.full_name;
+          const specialty = document.createElement("p");
+          specialty.className = "professional-specialty";
+          specialty.textContent = person.specialty;
+          const details = document.createElement("p");
+          details.textContent = [person.zone, person.neighborhood, person.years_experience, person.availability].filter(Boolean).join(" · ");
+          const description = document.createElement("p");
+          description.textContent = person.description || "Profissional inscrito na rede ATER.";
+          const contact = document.createElement("a");
+          contact.className = "button button-primary";
+          contact.href = "https://wa.me/" + person.phone.replace(/\\D/g, "");
+          contact.target = "_blank";
+          contact.rel = "noopener noreferrer";
+          contact.textContent = "Contactar por WhatsApp ↗";
+          card.append(title, specialty, details, description, contact);
+          publicProfessionalsList.append(card);
+        });
+      });
+  }
+}
