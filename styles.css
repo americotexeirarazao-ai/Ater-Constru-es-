@@ -55,3 +55,17 @@
 @media(max-width:850px){.faq-grid{gap:45px}.nav-login{align-self:center}}
 @media(max-width:640px){.main-nav .nav-login{text-align:center;padding:8px}.project-filters{margin:-12px 0 25px;gap:7px}.filter-chip{padding:9px 13px}.faq-grid{grid-template-columns:1fr;gap:20px}.faq-list summary{font-size:14px}.contact-form{padding:20px 16px}.site-header{position:absolute}.site-header.is-scrolled{position:fixed}}
 @media(prefers-reduced-motion:reduce){.site-header,.filter-chip,.faq-list summary span{transition:none!important}}
+
+
+/* Directório público de profissionais */
+.professional-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.professional-public-card{background:#fff;border:1px solid #dce0d7;padding:24px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.professional-public-card h3{font:700 19px Manrope;margin:0}
+.professional-public-card p{font-size:12px;line-height:1.7;color:#68736b;margin:0}
+.professional-public-card .professional-specialty{font-weight:700;color:#657b39;font-size:13px}
+.professional-public-card .button{margin-top:8px;font-size:11px}
+.directory-status{color:#68736b;font-size:13px;line-height:1.8}
+.consent-yes{color:#526d2c;font-weight:700}
+.consent-no{color:#8a5a35;font-weight:700}
+@media(max-width:850px){.professional-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.professional-directory-grid{grid-template-columns:1fr}}
