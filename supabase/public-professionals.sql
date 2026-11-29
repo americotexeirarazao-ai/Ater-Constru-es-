@@ -12,7 +12,8 @@ select
   neighborhood,
   years_experience,
   availability,
-  work_mode
+  work_mode,
+  created_at
 from public.professionals
 where status = 'approved'
   and consent_contact_public = true;
