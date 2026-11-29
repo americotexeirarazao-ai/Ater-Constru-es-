@@ -6,7 +6,7 @@ O painel de administração está em `/admin/`. Esta pasta é apenas a interface
 1. Crie um projeto em https://supabase.com/.
 2. No projeto, abra **Project Settings → API**.
 3. Copie a **Project URL** e a chave **publishable** (ou a chave legacy **anon**).
-4. Edite `admin/config.js` no GitHub e substitua os dois valores de exemplo.
+4. Edite `supabase-config.js` na raiz do repositório e substitua os dois valores de exemplo. Este ficheiro é usado pelo site público e pelo painel.
 
 **Nunca** use a chave `service_role` no site, no GitHub ou no navegador.
 
