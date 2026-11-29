@@ -145,7 +145,7 @@ if (publicProfessionalsList) {
           description.textContent = person.description || "Profissional inscrito na rede ATER.";
           const contact = document.createElement("a");
           contact.className = "button button-primary";
-          contact.href = "https://wa.me/" + person.phone.replace(/\\D/g, "");
+          contact.href = "https://wa.me/" + person.phone.replace(/\D/g, "");
           contact.target = "_blank";
           contact.rel = "noopener noreferrer";
           contact.textContent = "Contactar por WhatsApp ↗";
