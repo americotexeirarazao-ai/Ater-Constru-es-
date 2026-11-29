@@ -30,10 +30,8 @@ as $$
     );
 $$;
 
-create or replace function public.is_ater_admin()
-returns boolean language sql stable security definer
-set search_path = public, auth
-as $$ select public.has_ater_permission('dashboard'); $$;
+-- Mantém is_ater_admin() restrita à conta proprietária original.
+-- As permissões de equipa são aplicadas por políticas específicas abaixo.
 
 create table if not exists public.customers (
   id uuid primary key default gen_random_uuid(),
@@ -166,8 +164,33 @@ create policy "ATER owner manages memberships" on public.ater_admin_members
 for all to authenticated using (coalesce(auth.jwt() -> 'app_metadata' ->> 'role' = 'ater_admin',false))
 with check (coalesce(auth.jwt() -> 'app_metadata' ->> 'role' = 'ater_admin',false));
 
+-- Acesso granular da equipa às áreas existentes, sem elevar operadores a proprietários.
+drop policy if exists "ATER team reads professionals" on public.professionals;
+create policy "ATER team reads professionals" on public.professionals
+for select to authenticated using (public.has_ater_permission('professionals.read'));
+drop policy if exists "ATER team updates professionals" on public.professionals;
+create policy "ATER team updates professionals" on public.professionals
+for update to authenticated using (public.has_ater_permission('professionals.update'))
+with check (public.has_ater_permission('professionals.update'));
+
+drop policy if exists "ATER team reads inquiries" on public.inquiries;
+create policy "ATER team reads inquiries" on public.inquiries
+for select to authenticated using (public.has_ater_permission('inquiries.read'));
+drop policy if exists "ATER team updates inquiries" on public.inquiries;
+create policy "ATER team updates inquiries" on public.inquiries
+for update to authenticated using (public.has_ater_permission('inquiries.update'))
+with check (public.has_ater_permission('inquiries.update'));
+
+drop policy if exists "ATER team reads projects" on public.projects;
+create policy "ATER team reads projects" on public.projects
+for select to authenticated using (public.has_ater_permission('projects.read'));
+drop policy if exists "ATER team updates projects" on public.projects;
+create policy "ATER team updates projects" on public.projects
+for update to authenticated using (public.has_ater_permission('projects.update'))
+with check (public.has_ater_permission('projects.update'));
+
 -- Operações internas: todas as tabelas permanecem privadas; permissões por função.
-do $$
+do $
 declare spec text[] := array[
  'customers:customers.read:customers.write',
  'teams:teams.read:teams.write',
