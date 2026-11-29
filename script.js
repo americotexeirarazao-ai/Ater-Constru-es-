@@ -38,7 +38,8 @@ if (form && hint) {
       const submit = form.querySelector('button[type="submit"]');
       if (submit) { submit.disabled = true; submit.textContent = "A enviar…"; }
       hint.textContent = "A enviar o seu pedido em segurança…";
-      let error;\n      try { ({ error } = await db.from("inquiries").insert(record)); } catch (requestError) { error = requestError; }
+      let error;
+      try { ({ error } = await db.from("inquiries").insert(record)); } catch (requestError) { error = requestError; }
       if (submit) { submit.disabled = false; submit.innerHTML = 'Preparar pedido <span>↗</span>'; }
       if (error) {
         hint.textContent = "Não foi possível enviar agora. Tente novamente mais tarde ou contacte-nos por telefone.";
