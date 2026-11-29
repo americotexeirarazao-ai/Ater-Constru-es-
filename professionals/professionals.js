@@ -3,9 +3,24 @@
   const message=document.querySelector("#register-message");
   const ready=window.supabase&&window.ATER_SUPABASE_URL&&window.ATER_SUPABASE_ANON_KEY&&!window.ATER_SUPABASE_URL.includes("COLOQUE_AQUI")&&!window.ATER_SUPABASE_ANON_KEY.includes("COLOQUE_AQUI");
   const db=ready?window.supabase.createClient(window.ATER_SUPABASE_URL,window.ATER_SUPABASE_ANON_KEY):null;
+  const requiredFields=[...form.querySelectorAll("[required]")];
+  const progressBar=document.querySelector("#professional-progress-bar");
+  const progressLabel=document.querySelector("#professional-progress-label");
+  const updateProgress=()=>{
+    const complete=requiredFields.filter(field=>field.type==="checkbox"?field.checked:field.value.trim()!=="").length;
+    const percent=Math.round(complete/requiredFields.length*100);
+    if(progressBar)progressBar.style.width=percent+"%";
+    if(progressLabel)progressLabel.textContent=percent+"% concluído";
+  };
+  form?.addEventListener("input",updateProgress);
+  form?.addEventListener("change",updateProgress);
+  const description=form?.querySelector("#description");
+  const descriptionCount=document.querySelector("#description-count");
+  description?.addEventListener("input",()=>{if(descriptionCount)descriptionCount.textContent=description.value.length;});
+  updateProgress();
   form?.addEventListener("submit",async event=>{
     event.preventDefault();
-    if(!form.reportValidity())return;
+    if(!form.reportValidity()){message.classList.add("error");message.textContent="Verifique os campos assinalados e complete a informação obrigatória.";return;}
     if(!db){message.classList.add("error");message.textContent="O formulário ainda não está activo. O administrador precisa de executar a migração professionals.sql no Supabase.";return;}
     const data=new FormData(form);
     const record={
@@ -28,7 +43,7 @@
     try{
       const {error}=await db.from("professionals").insert(record);
       if(error)throw error;
-      form.reset();message.textContent="Inscrição recebida com sucesso. Ficou pendente de análise. A ATER poderá entrar em contacto através do número indicado. Obrigado!";
+      form.reset();updateProgress();if(descriptionCount)descriptionCount.textContent="0";message.textContent="Inscrição recebida com sucesso. Ficou pendente de análise. A ATER poderá entrar em contacto através do número indicado. Obrigado!";
     }catch(error){
       console.error("Professional registration:",error);
       message.classList.add("error");
