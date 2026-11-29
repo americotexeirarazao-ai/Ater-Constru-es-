@@ -40,7 +40,7 @@
   async function loadDashboard() {
     message(dashboardMessage,"A actualizar dados…");
     const results = await Promise.all([
-      client.from("inquiries").select("id,name,email,service,status,created_at").order("created_at",{ascending:false}).limit(100),
+      client.from("inquiries").select("id,name,email,phone,service,location,neighborhood,budget_range,message,status,created_at").order("created_at",{ascending:false}).limit(100),
       client.from("projects").select("id,title,location,published,created_at").order("created_at",{ascending:false}),
       client.from("inquiries").select("id",{count:"exact",head:true}).eq("status","novo"),
       client.from("professionals").select("id,code,full_name,phone,specialty,zone,years_experience,availability,status,consent_contact_public,created_at").order("created_at",{ascending:false}).limit(200),
@@ -52,12 +52,13 @@
     if (!inq.error) {
       document.querySelector("#total-inquiries").textContent=inq.data.length;
       const body=document.querySelector("#inquiries-list"); body.replaceChildren();
-      if(!inq.data.length) body.innerHTML='<tr><td colspan="5">Ainda não existem pedidos.</td></tr>';
+      if(!inq.data.length) body.innerHTML='<tr><td colspan="6">Ainda não existem pedidos.</td></tr>';
       inq.data.forEach(item=>{
         const tr=document.createElement("tr");
-        [item.name,item.service,new Date(item.created_at).toLocaleDateString("pt-PT"),item.status,item.email].forEach(value=>{
+        [item.name,item.service,[item.location,item.neighborhood].filter(Boolean).join(" · ")||"—",new Date(item.created_at).toLocaleDateString("pt-PT"),item.status,[item.phone,item.email].filter(Boolean).join(" · ")||"—"].forEach(value=>{
           const td=document.createElement("td"); td.textContent=value||"—"; tr.append(td);
         });
+        tr.title=[item.message,item.budget_range ? "Orçamento: "+item.budget_range : ""].filter(Boolean).join("\\n");
         body.append(tr);
       });
     } else errors.push(errorText("Pedidos",inq.error));
