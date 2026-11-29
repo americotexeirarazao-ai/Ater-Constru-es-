@@ -31,7 +31,11 @@ if (form && hint) {
     const record = {
       name: String(data.get("name") || "").trim(),
       email: String(data.get("email") || "").trim(),
+      phone: String(data.get("phone") || "").trim(),
       service: String(data.get("service") || "Outro"),
+      location: String(data.get("location") || "").trim(),
+      neighborhood: String(data.get("neighborhood") || "").trim(),
+      budget_range: String(data.get("budget_range") || "").trim(),
       message: String(data.get("message") || "").trim()
     };
     if (db) {
@@ -40,7 +44,7 @@ if (form && hint) {
       hint.textContent = "A enviar o seu pedido em segurança…";
       let error;
       try { ({ error } = await db.from("inquiries").insert(record)); } catch (requestError) { error = requestError; }
-      if (submit) { submit.disabled = false; submit.innerHTML = 'Preparar pedido <span>↗</span>'; }
+      if (submit) { submit.disabled = false; submit.innerHTML = 'Enviar pedido gratuitamente <span>↗</span>'; }
       if (error) {
         hint.textContent = "Não foi possível enviar agora. Tente novamente mais tarde ou contacte-nos por telefone.";
         return;
@@ -51,7 +55,7 @@ if (form && hint) {
     }
     if (CONTACT_EMAIL) {
       const subject = encodeURIComponent("Pedido de orçamento — Ater Construções");
-      const body = encodeURIComponent(`Nome: ${record.name}\nEmail: ${record.email}\nTipo de projeto: ${record.service}\n\nProjeto:\n${record.message}`);
+      const body = encodeURIComponent(`Nome: ${record.name}\nTelefone: ${record.phone}\nEmail: ${record.email}\nServiço: ${record.service}\nLocalização: ${record.location} — ${record.neighborhood}\nOrçamento: ${record.budget_range}\n\nProjeto:\n${record.message}`);
       window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
       return;
     }
