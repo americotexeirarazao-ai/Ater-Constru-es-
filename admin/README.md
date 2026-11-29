@@ -6,7 +6,9 @@ Executar no SQL Editor, por esta ordem:
 
 1. `supabase/schema.sql` (se ainda não foi executado).
 2. `supabase/professionals.sql` (já executado pelo responsável da ATER).
-3. `supabase/ater-platform.sql` (nova migração de clientes, equipas, tarefas, avaliações, reclamações, notificações e permissões da equipa).
+3. `supabase/ater-platform.sql` (clientes, equipas, tarefas, avaliações, reclamações, notificações e permissões da equipa).
+4. `supabase/forms-upgrade.sql` (campos adicionais e consentimento dos pedidos de orçamento).
+5. `supabase/public-professionals.sql` (vista pública que só apresenta profissionais aprovados e com autorização de divulgação).
 
 A migração é aditiva. Não elimina dados existentes. As novas tabelas ficam privadas por Row Level Security.
 
@@ -38,6 +40,7 @@ A ATER continua gratuita nesta fase. Cliente e profissional negoceiam directamen
 - Visão geral e pedidos de orçamento.
 - Projectos publicados e rascunhos.
 - Inscrições e estado dos profissionais.
+- Formulário de pedidos com telefone, localização, orçamento indicativo e consentimento explícito.
 - Gestão de membros da equipa e funções.
 
 As tabelas e políticas das restantes áreas ficam preparadas na migração; os respectivos ecrãs de gestão devem ser implementados e testados por etapas antes de serem usados em produção.
