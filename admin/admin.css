@@ -12,3 +12,14 @@
 #team-member-form input,#team-member-form select{min-width:0}
 @media(max-width:850px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#team-member-form{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.admin-nav{position:static}.module-grid{grid-template-columns:1fr}#team-member-form{grid-template-columns:1fr}#team-member-form button{width:100%}}
+
+.admin-data-form{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.admin-field{display:grid;gap:7px;margin:0;min-width:0}
+.admin-field span{font-size:11px;font-weight:700;color:#526052}
+.admin-field input,.admin-field select,.admin-field textarea{min-width:0}
+.admin-field.full{grid-column:1/-1}
+.admin-data-form .check{align-self:center}
+.admin-data-form button{margin:0;min-height:44px}
+button:disabled{opacity:.6;cursor:wait}
+#login-message,#dashboard-message{overflow-wrap:anywhere}
+@media(max-width:650px){.admin-data-form{grid-template-columns:1fr}.admin-field.full{grid-column:auto}.admin-data-form button{width:100%}}
