@@ -69,3 +69,20 @@
 .consent-no{color:#8a5a35;font-weight:700}
 @media(max-width:850px){.professional-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.professional-directory-grid{grid-template-columns:1fr}}
+
+
+/* Formulários ATER — clareza, validação e utilização móvel */
+.contact-form{gap:12px}
+.form-intro{display:grid;gap:6px;margin-bottom:5px}
+.form-intro strong{font:700 17px Manrope;color:var(--ink)}
+.form-intro span,.field-help{font-size:11px;line-height:1.7;color:#657168}
+.form-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-field-grid>div{min-width:0}
+.contact-form label{display:block;margin:7px 0 2px;font-size:11px;font-weight:700;color:#344239}
+.contact-form input,.contact-form select,.contact-form textarea{border:1px solid #cbd2c5;background:rgba(255,255,255,.55);border-radius:3px;padding:13px 12px;min-height:46px}
+.contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{outline:2px solid #91a64b;outline-offset:1px;border-color:#91a64b}
+.contact-form .form-consent{display:flex;align-items:flex-start;gap:10px;line-height:1.6;font-weight:500;margin:8px 0}
+.contact-form .form-consent input{width:17px;height:17px;min-height:17px;margin:2px 0 0;accent-color:#647a38;flex:0 0 auto}
+.contact-form .form-hint{font-size:11px;line-height:1.7;padding:11px 13px;background:rgba(255,255,255,.45);border-left:3px solid #91a64b}
+.contact-form button:disabled{opacity:.65;cursor:wait;transform:none}
+@media(max-width:640px){.form-field-grid{grid-template-columns:1fr;gap:8px}.contact-form{gap:9px}}
