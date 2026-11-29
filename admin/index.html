@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17251f">
+<title>Administração | Ater Construções</title><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="admin.js" defer></script>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar"><a class="brand" href="../"><span class="mark">A<span>+</span></span><span>ATER <b>CONSTRUÇÕES</b></span></a><span class="secure">ÁREA RESERVADA</span></header>
+  <section class="login-card" id="login-view"><p class="eyebrow">PAINEL DE GESTÃO</p><h1>Bem-vindo.</h1><p class="muted">Entre com a conta de administrador autorizada.</p>
+    <form id="login-form"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required placeholder="admin@empresa.pt"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" required placeholder="A sua palavra-passe"><button class="primary" type="submit">Entrar <span>↗</span></button></form>
+    <p class="notice" id="login-message" role="status">Configure primeiro as credenciais públicas em admin/config.js e execute supabase/schema.sql.</p>
+  </section>
+  <section id="dashboard" hidden>
+    <div class="welcome"><div><p class="eyebrow">VISÃO GERAL</p><h1>Painel de gestão</h1><p class="muted">Pedidos e projetos da Ater Construções.</p></div><button class="ghost" id="logout">Terminar sessão</button></div>
+    <div class="stats"><article><span>Pedidos recebidos</span><strong id="total-inquiries">—</strong></article><article><span>Novos pedidos</span><strong id="new-inquiries">—</strong></article><article><span>Projetos publicados</span><strong id="total-projects">—</strong></article></div>
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow">CONTACTOS</p><h2>Pedidos de orçamento</h2></div><button class="ghost" id="refresh">Atualizar</button></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Serviço</th><th>Data</th><th>Estado</th><th>Contacto</th></tr></thead><tbody id="inquiries-list"><tr><td colspan="5">A carregar…</td></tr></tbody></table></div></section>
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow">PORTFÓLIO</p><h2>Projetos</h2></div></div><form id="project-form" class="project-form"><input name="title" required placeholder="Título do projeto"><input name="location" placeholder="Localização"><select name="category"><option>Construção</option><option>Remodelação</option><option>Acabamentos</option><option>Manutenção</option></select><input name="image_url" type="url" placeholder="URL da imagem (opcional)"><textarea name="description" placeholder="Descrição do projeto"></textarea><label class="check"><input name="published" type="checkbox"> Publicar no site</label><button class="primary" type="submit">Adicionar projeto</button></form><div id="projects-list" class="project-list"></div></section>
+    <p class="notice" id="dashboard-message" role="status"></p>
+  </section>
+  <footer>© <span id="year"></span> Ater Construções · Acesso reservado</footer>
+</main>
+</body></html>
