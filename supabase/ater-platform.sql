@@ -212,7 +212,7 @@ begin
  end loop;
 end $$;
 
-grant execute on function public.has_ater_permission(text) to authenticated;
+revoke all on function public.has_ater_permission(text) from public, anon;\ngrant execute on function public.has_ater_permission(text) to authenticated;
 grant select, insert, update, delete on public.ater_admin_members, public.customers, public.teams, public.team_members, public.project_tasks, public.reviews, public.complaints, public.ater_notifications, public.ater_admin_activity to authenticated;
 grant usage, select on sequence public.ater_admin_activity_id_seq to authenticated;
 
