@@ -118,7 +118,7 @@ if (publicProfessionalsList) {
     publicProfessionalsList.textContent = "O directório estará disponível assim que a ligação estiver configurada.";
   } else {
     db.from("public_professionals")
-      .select("id,code,full_name,phone,specialty,description,zone,neighborhood,years_experience,availability,work_mode")
+      .select("id,code,full_name,phone,specialty,description,zone,neighborhood,years_experience,availability,work_mode,created_at")
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
         publicProfessionalsList.replaceChildren();
