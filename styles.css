@@ -19,3 +19,39 @@
 .offline-page p:not(.eyebrow){color:#b9c2bb;line-height:1.8}
 @media(max-width:640px){.install-button{width:100%;padding:14px}.main-nav .install-button{margin-top:4px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}.reveal-ready .reveal{opacity:1;transform:none}}
+
+
+/* Nova camada de experiência: navegação clara, filtros e FAQ */
+.nav-login{font-size:11px;color:#d5ddcf;opacity:.88;letter-spacing:.2px}
+.nav-login:hover{color:var(--green)}
+.nav-login span{color:var(--green);margin-left:5px}
+.nav-cta{background:var(--green);border-color:var(--green);color:var(--ink);font-weight:700}
+.nav-cta:hover{background:#d7e58b}
+.project-filters{display:flex;flex-wrap:wrap;gap:9px;margin:-24px 0 30px}
+.filter-chip{border:1px solid #cbd1c5;background:transparent;color:#59665c;border-radius:99px;padding:10px 17px;font:600 11px "DM Sans",sans-serif;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.filter-chip:hover,.filter-chip.is-active{background:var(--ink);border-color:var(--ink);color:#fff}
+.project-card[hidden]{display:none}
+.project-card{transition:transform .28s ease,opacity .28s ease}
+.project-image{border-radius:3px}
+.image-label{border-radius:2px;letter-spacing:1.2px}
+.project-meta{align-items:center}
+.faq{background:#f8f8f3}
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:90px}
+.faq h2{font-size:clamp(38px,5vw,58px);line-height:1.12;margin-bottom:16px}
+.faq h2 em{color:#7d8f46}
+.faq-intro{max-width:290px;color:#6b766d;font-size:14px;line-height:1.8}
+.faq-list{border-top:1px solid #d9ded3}
+.faq-list details{border-bottom:1px solid #d9ded3;padding:0}
+.faq-list summary{display:flex;justify-content:space-between;align-items:center;gap:20px;list-style:none;cursor:pointer;padding:22px 0;font:600 15px Manrope;color:var(--ink)}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary span{font-size:22px;color:#7d8f46;transition:transform .2s}
+.faq-list details[open] summary span{transform:rotate(45deg)}
+.faq-list details p{max-width:580px;padding:0 35px 20px 0;margin:0;color:#6b766d;font-size:13px;line-height:1.8}
+.contact-form{background:rgba(255,255,255,.32);padding:28px;border:1px solid rgba(23,37,31,.08)}
+.contact-form input,.contact-form select,.contact-form textarea{background:rgba(255,255,255,.22)}
+.form-submit{min-height:54px}
+.site-header{position:fixed;transition:background .25s,border-color .25s}
+.site-header.is-scrolled{background:rgba(16,26,22,.94);border-color:rgba(255,255,255,.1)}
+@media(max-width:850px){.faq-grid{gap:45px}.nav-login{align-self:center}}
+@media(max-width:640px){.main-nav .nav-login{text-align:center;padding:8px}.project-filters{margin:-12px 0 25px;gap:7px}.filter-chip{padding:9px 13px}.faq-grid{grid-template-columns:1fr;gap:20px}.faq-list summary{font-size:14px}.contact-form{padding:20px 16px}.site-header{position:absolute}.site-header.is-scrolled{position:fixed}}
+@media(prefers-reduced-motion:reduce){.site-header,.filter-chip,.faq-list summary span{transition:none!important}}
