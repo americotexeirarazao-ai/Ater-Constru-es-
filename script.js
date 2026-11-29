@@ -36,6 +36,7 @@ if (form && hint) {
       location: String(data.get("location") || "").trim(),
       neighborhood: String(data.get("neighborhood") || "").trim(),
       budget_range: String(data.get("budget_range") || "").trim(),
+      consent_contact: data.get("contact_consent") === "on",
       message: String(data.get("message") || "").trim()
     };
     if (db) {
@@ -54,7 +55,7 @@ if (form && hint) {
       return;
     }
     if (CONTACT_EMAIL) {
-      const subject = encodeURIComponent("Pedido de orçamento — Ater Construções");
+      const subject = encodeURIComponent("Pedido de orçamento — ATER Construção e Serviços");
       const body = encodeURIComponent(`Nome: ${record.name}\nTelefone: ${record.phone}\nEmail: ${record.email}\nServiço: ${record.service}\nLocalização: ${record.location} — ${record.neighborhood}\nOrçamento: ${record.budget_range}\n\nProjeto:\n${record.message}`);
       window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
       return;
