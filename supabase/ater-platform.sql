@@ -132,8 +132,8 @@ do $$
 declare t text;
 begin
   foreach t in array array['ater_admin_members','customers','teams','project_tasks','complaints'] loop
-    execute format('drop trigger if exists %I_updated_at on public.%I',t,t);
-    execute format('create trigger %I_updated_at before update on public.%I for each row execute function public.set_ater_updated_at()',t,t);
+    execute format('drop trigger if exists %I on public.%I',t||'_updated_at',t);
+    execute format('create trigger %I before update on public.%I for each row execute function public.set_ater_updated_at()',t||'_updated_at',t);
   end loop;
 end $$;
 
@@ -208,7 +208,9 @@ begin
    execute format('drop policy if exists %I on public.%I', 'ATER read '||tbl, tbl);
    execute format('create policy %I on public.%I for select to authenticated using (public.has_ater_permission(%L))','ATER read '||tbl,tbl,parts[2]);
    execute format('drop policy if exists %I on public.%I', 'ATER write '||tbl, tbl);
-   execute format('create policy %I on public.%I for all to authenticated using (public.has_ater_permission(%L)) with check (public.has_ater_permission(%L))','ATER write '||tbl,tbl,parts[3],parts[3]);
+   execute format('create policy %I on public.%I for all to authenticated using (public.has_ater_permission(%L)) with check (public.has_ater_permission(%L))','ATER admin full access '||tbl,tbl,'platform.manage','platform.manage');
+   execute format('drop policy if exists %I on public.%I','ATER update '||tbl,tbl);
+   execute format('create policy %I on public.%I for update to authenticated using (public.has_ater_permission(%L)) with check (public.has_ater_permission(%L))','ATER update '||tbl,tbl,parts[3],parts[3]);
  end loop;
 end $$;
 
