@@ -18,13 +18,22 @@
 
   async function checkAdmin(session) {
     if (!session) { loginView.hidden=false; dashboard.hidden=true; return; }
-    const role = session.user?.app_metadata?.role;
-    if (role !== "ater_admin") {
-      await client.auth.signOut();
-      message(loginMessage,"Esta conta não tem permissões de administrador. Confirme se o papel ater_admin está em app_metadata e volte a iniciar sessão.");
-      loginView.hidden=false; dashboard.hidden=true; return;
+    const owner = session.user?.app_metadata?.role === "ater_admin";
+    let member = null;
+    if (!owner) {
+      const membership = await client.from("ater_admin_members").select("role,active,display_name").eq("user_id",session.user.id).maybeSingle();
+      if (membership.error || !membership.data || !membership.data.active) {
+        await client.auth.signOut();
+        message(loginMessage,"Esta conta ainda não tem acesso à equipa ATER. Peça ao administrador principal para a autorizar.");
+        loginView.hidden=false; dashboard.hidden=true; return;
+      }
+      member = membership.data;
     }
     loginView.hidden=true; dashboard.hidden=false;
+    const welcome=document.querySelector(".welcome .muted");
+    if(welcome) welcome.textContent=owner ? "Acesso de administrador principal." : "Sessão: "+(member.display_name || session.user.email)+" · Função: "+member.role;
+    const teamForm=document.querySelector("#team-member-form");
+    if(teamForm) teamForm.hidden=!owner;
     await loadDashboard();
   }
 
@@ -34,9 +43,10 @@
       client.from("inquiries").select("id,name,email,service,status,created_at").order("created_at",{ascending:false}).limit(100),
       client.from("projects").select("id,title,location,published,created_at").order("created_at",{ascending:false}),
       client.from("inquiries").select("id",{count:"exact",head:true}).eq("status","novo"),
-      client.from("professionals").select("id,code,full_name,phone,specialty,zone,years_experience,availability,status,consent_contact_public,created_at").order("created_at",{ascending:false}).limit(200)
+      client.from("professionals").select("id,code,full_name,phone,specialty,zone,years_experience,availability,status,consent_contact_public,created_at").order("created_at",{ascending:false}).limit(200),
+      client.from("ater_admin_members").select("user_id,display_name,role,active,created_at").order("created_at",{ascending:false})
     ]);
-    const [inq, projects, fresh, professionals] = results;
+    const [inq, projects, fresh, professionals, members] = results;
     const errors = [];
 
     if (!inq.error) {
@@ -101,6 +111,31 @@
       const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=7;td.textContent=errorText("Inscrições de profissionais",professionals.error);tr.append(td);pros.append(tr);
       errors.push(errorText("Profissionais",professionals.error));
     }
+    const teamList=document.querySelector("#team-list");
+    if(teamList){
+      teamList.replaceChildren();
+      if(members.error){
+        const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent=errorText("Equipa administrativa",members.error);tr.append(td);teamList.append(tr);
+        errors.push(errorText("Equipa",members.error));
+      } else if(!members.data.length){
+        const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="Ainda não existem membros adicionais.";tr.append(td);teamList.append(tr);
+      } else members.data.forEach(person=>{
+        const tr=document.createElement("tr");
+        const name=document.createElement("td");name.textContent=person.display_name||"Sem nome";
+        const id=document.createElement("td");id.textContent=person.user_id;
+        const role=document.createElement("td");role.textContent=({admin:"Administrador",operator:"Operador",moderator:"Moderador"})[person.role]||person.role;
+        const status=document.createElement("td");status.textContent=person.active?"Activo":"Desactivado";
+        const action=document.createElement("td");
+        const button=document.createElement("button");button.className="ghost";button.type="button";button.textContent=person.active?"Desactivar":"Reactivar";
+        button.addEventListener("click",async()=>{
+          button.disabled=true;
+          const {error}=await client.from("ater_admin_members").update({active:!person.active}).eq("user_id",person.user_id);
+          if(error){message(dashboardMessage,errorText("Não foi possível alterar o acesso",error));button.disabled=false;return;}
+          await loadDashboard();
+        });
+        action.append(button);tr.append(name,id,role,status,action);teamList.append(tr);
+      });
+    }
     message(dashboardMessage,errors.length ? "Algumas áreas não carregaram: "+errors.join(" | ") : "Dados actualizados com sucesso.");
   }
 
@@ -112,6 +147,15 @@
   });
   document.querySelector("#logout").addEventListener("click",async()=>{await client.auth.signOut();await checkAdmin(null);});
   document.querySelector("#refresh").addEventListener("click",loadDashboard);
+  document.querySelector("#team-member-form")?.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const form=event.currentTarget;const data=new FormData(form);
+    const record={user_id:String(data.get("user_id")||"").trim(),display_name:String(data.get("display_name")||"").trim(),role:String(data.get("role")||"operator"),active:true};
+    if(!/^[0-9a-f-]{36}$/i.test(record.user_id)){message(dashboardMessage,"Introduza um UUID válido, copiado do utilizador criado em Supabase Auth.");return;}
+    const {error}=await client.from("ater_admin_members").upsert(record,{onConflict:"user_id"});
+    if(error){message(dashboardMessage,errorText("Não foi possível adicionar membro",error));return;}
+    form.reset();message(dashboardMessage,"Acesso da equipa actualizado.");await loadDashboard();
+  });
   document.querySelector("#project-form").addEventListener("submit",async event=>{
     event.preventDefault(); const form=event.currentTarget; const data=new FormData(form);
     const record={title:data.get("title"),location:data.get("location"),category:data.get("category"),image_url:data.get("image_url")||null,description:data.get("description")||"",published:data.get("published")==="on"};
