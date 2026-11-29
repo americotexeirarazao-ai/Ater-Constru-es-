@@ -81,7 +81,7 @@
     if (!professionals.error) {
       document.querySelector("#total-professionals").textContent=professionals.data.length;
       if(!professionals.data.length){
-        const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=7;td.textContent="A tabela foi consultada, mas ainda não existem inscrições visíveis para esta conta.";tr.append(td);pros.append(tr);
+        const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=8;td.textContent="A tabela foi consultada, mas ainda não existem inscrições visíveis para esta conta.";tr.append(td);pros.append(tr);
       }
       const labels={pending:"Pendente",approved:"Aprovado",unavailable:"Indisponível",suspended:"Suspenso",rejected:"Rejeitado"};
       professionals.data.forEach(person=>{
@@ -91,6 +91,7 @@
         const zone=document.createElement("td");zone.textContent=person.zone;
         const experience=document.createElement("td");experience.textContent=person.years_experience;
         const availability=document.createElement("td");availability.textContent=person.availability;
+        const consent=document.createElement("td");consent.textContent=person.consent_contact_public?"Autorizou publicação":"Não autorizou publicação";consent.className=person.consent_contact_public?"consent-yes":"consent-no";
         const phone=document.createElement("td");phone.textContent=person.consent_contact_public?person.phone:(person.phone+" (privado)");
         const actions=document.createElement("td");
         const state=document.createElement("strong");state.textContent=labels[person.status]||person.status;actions.append(state);
@@ -104,11 +105,11 @@
           await loadDashboard();
         });
         actions.append(document.createElement("br"),select);
-        tr.append(identity,specialty,zone,experience,availability,phone,actions);pros.append(tr);
+        tr.append(identity,specialty,zone,experience,availability,consent,phone,actions);pros.append(tr);
       });
     } else {
       document.querySelector("#total-professionals").textContent="Erro";
-      const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=7;td.textContent=errorText("Inscrições de profissionais",professionals.error);tr.append(td);pros.append(tr);
+      const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=8;td.textContent=errorText("Inscrições de profissionais",professionals.error);tr.append(td);pros.append(tr);
       errors.push(errorText("Profissionais",professionals.error));
     }
     const teamList=document.querySelector("#team-list");
