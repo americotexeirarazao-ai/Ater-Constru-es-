@@ -394,3 +394,5 @@ body{background:#07170f;color:#f5f7f1}
 .main-nav a:not(.nav-cta):hover::after{right:0}
 @media(hover:none){.service-card:hover,.professional-public-card:hover,.public-project-card:hover,.button:hover,.nav-cta:hover{transform:none;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.reveal-ready .reveal{opacity:1;transform:none;transition:none}.service-card,.professional-public-card,.public-project-card,.featured-project,.public-project-media img,.button,.nav-cta,.footer-links a{transition:none!important}}
+
+.contact-progress{padding:10px 12px;background:rgba(255,255,255,.06);margin:14px 0}.contact-progress>div{display:flex;justify-content:space-between;font-size:10px;color:#cbd2ca}.contact-progress strong{color:var(--green)}.contact-progress-track{display:block;height:4px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}.contact-progress-track i{display:block;width:0;height:100%;background:var(--green);transition:width .2s ease}
