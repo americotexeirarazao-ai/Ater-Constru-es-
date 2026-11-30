@@ -151,7 +151,7 @@
         const consent=document.createElement("td");consent.textContent=person.consent_contact_public?"Autorizou publicação":"Não autorizou publicação";consent.className=person.consent_contact_public?"consent-yes":"consent-no";
         const phone=document.createElement("td");phone.textContent=person.consent_contact_public?person.phone:(person.phone+" (privado)");
         const actions=document.createElement("td");
-        const edit=document.createElement("button");edit.type="button";edit.className="ghost";edit.textContent="Editar perfil";edit.addEventListener("click",()=>openProfessionalEditor(person));actions.append(edit);
+        const details=document.createElement("button");details.type="button";details.className="ghost";details.textContent="Ficha + histórico";details.addEventListener("click",()=>openProfessionalDetails(person));actions.append(details);const edit=document.createElement("button");edit.type="button";edit.className="ghost";edit.textContent="Editar perfil";edit.addEventListener("click",()=>openProfessionalEditor(person));actions.append(edit);
         const state=document.createElement("strong");state.textContent=labels[person.status]||person.status;actions.append(state);
         const select=document.createElement("select");select.setAttribute("aria-label","Alterar estado de "+person.full_name);
         [["pending","Pendente"],["approved","Aprovar"],["unavailable","Indisponível"],["suspended","Suspender"],["rejected","Rejeitar"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=value===person.status;select.append(option);});
@@ -200,6 +200,26 @@
     message(dashboardMessage,errors.length ? "Algumas áreas não carregaram: "+errors.join(" | ") : "Dados actualizados com sucesso.");
   }
 
+  const detailPanel=document.querySelector("#professional-detail-panel");
+  async function openProfessionalDetails(person){
+    if(!detailPanel)return;
+    detailPanel.hidden=false;detailPanel.replaceChildren();
+    const heading=document.createElement("h3");heading.textContent=(person.code||"Profissional")+" · "+person.full_name;detailPanel.append(heading);
+    if(person.profile_photo_url&&person.consent_photo_public){const img=document.createElement("img");img.className="admin-profile-photo";img.src=person.profile_photo_url;img.alt="Fotografia autorizada de "+person.full_name;detailPanel.append(img);}
+    const fields=[["Título profissional",person.headline],["Especialidade",person.specialty],["Zona",person.zone],["Bairro",person.neighborhood],["Experiência",person.years_experience],["Disponibilidade",person.availability],["Modo de trabalho",person.work_mode],["Telefone",person.phone],["Email",person.email],["Resumo",person.description],["Competências",person.skills],["Experiência detalhada",person.work_experience],["Formação",person.education],["Certificados",person.certifications],["Idiomas",person.languages],["Portefólio",person.portfolio_url],["LinkedIn",person.linkedin_url],["Contacto público",person.consent_contact_public?"Autorizado":"Não autorizado"],["Fotografia pública",person.consent_photo_public?"Autorizada":"Não autorizada"]];
+    const grid=document.createElement("div");grid.className="admin-profile-details";
+    fields.forEach(([label,value])=>{if(!value)return;const item=document.createElement("div");const strong=document.createElement("strong");strong.textContent=label;const span=document.createElement("span");span.textContent=String(value);item.append(strong,span);grid.append(item);});
+    detailPanel.append(grid);
+    const historyTitle=document.createElement("h4");historyTitle.textContent="Histórico de actividade";detailPanel.append(historyTitle);
+    const history=document.createElement("div");history.className="admin-profile-history";history.textContent="A carregar histórico…";detailPanel.append(history);
+    const close=document.createElement("button");close.type="button";close.className="ghost";close.textContent="Fechar ficha";close.addEventListener("click",()=>{detailPanel.hidden=true;});detailPanel.append(close);
+    detailPanel.scrollIntoView({behavior:"smooth",block:"start"});
+    const {data,error}=await client.from("professional_activity").select("event_type,changed_fields,old_status,new_status,created_at").eq("professional_id",person.id).order("created_at",{ascending:false}).limit(30);
+    history.replaceChildren();
+    if(error){history.textContent="Histórico indisponível. Execute a migração SQL actualizada e confirme as permissões.";return;}
+    if(!data||!data.length){history.textContent="Ainda não há alterações registadas.";return;}
+    data.forEach(item=>{const row=document.createElement("article");const title=document.createElement("strong");title.textContent=item.event_type==="created"?"Inscrição criada":item.event_type==="status_changed"?"Estado alterado":"Perfil actualizado";const meta=document.createElement("small");meta.textContent=new Date(item.created_at).toLocaleString("pt-PT");const desc=document.createElement("p");desc.textContent=[item.old_status&&item.new_status?"Estado: "+item.old_status+" → "+item.new_status:"",Array.isArray(item.changed_fields)&&item.changed_fields.length?"Campos: "+item.changed_fields.join(", "):""].filter(Boolean).join(" · ");row.append(title,meta,desc);history.append(row);});
+  }
   const professionalForm=document.querySelector("#professional-edit-form");
   function openProfessionalEditor(person){
     const f=professionalForm;f.hidden=false;f.elements.id.value=person.id;
