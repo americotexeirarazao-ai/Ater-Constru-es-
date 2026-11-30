@@ -391,7 +391,7 @@
     const escapeCsv=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
     const lines=[headers,...rows.map(item=>[item.projects?.title||"Projecto",costCategoryLabels[item.category]||item.category,item.description,item.quantity,item.unit,item.estimated_unit_cost,(Number(item.quantity)||0)*(Number(item.estimated_unit_cost)||0),item.actual_total??"",item.created_at?new Date(item.created_at).toLocaleDateString("pt-PT"):""])]
       .map(row=>row.map(escapeCsv).join(";"));
-    const blob=new Blob(["\\uFEFF"+lines.join("\\r\\n")],{type:"text/csv;charset=utf-8;"});
+    const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8;"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download="ATER-custos-projecto.csv";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
     message(dashboardMessage,"Ficheiro CSV preparado com "+rows.length+" registo(s).");
