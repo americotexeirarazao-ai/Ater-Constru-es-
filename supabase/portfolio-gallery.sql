@@ -42,3 +42,18 @@ create policy "ATER team deletes project images storage" on storage.objects
 for delete to authenticated using (
   bucket_id='ater-projects' and public.has_ater_permission('projects.update')
 );
+
+-- Regista no catálogo o primeiro trabalho já apresentado na página inicial.
+insert into public.projects(title,description,location,category,image_url,published,sort_order)
+select
+  'Revestimento e acabamento de casa de banho',
+  'Trabalho real documentado com fotografias da obra, incluindo revestimento cerâmico de paredes, pavimento e execução de bancada integrada.',
+  'Moçambique',
+  'Acabamentos',
+  'assets/portfolio/ater-projeto-banho.webp',
+  true,
+  1
+where not exists (
+  select 1 from public.projects
+  where title='Revestimento e acabamento de casa de banho'
+);
