@@ -198,7 +198,7 @@
       });
     }
     message(dashboardMessage,errors.length ? "Algumas áreas não carregaram: "+errors.join(" | ") : "Dados actualizados com sucesso.");
-    await Promise.all([loadReviews(),loadCustomers()]);
+    await Promise.all([loadReviews(),loadCustomers(),loadOperations()]);
   }
 
   const detailPanel=document.querySelector("#professional-detail-panel");
@@ -299,6 +299,86 @@
     finally{save.disabled=false;}
   });
 
+
+  async function loadOperations(){
+    const teamsBody=document.querySelector("#work-teams-list");
+    const tasksBody=document.querySelector("#work-tasks-list");
+    if(!teamsBody||!tasksBody)return;
+    const [teams,members,pros,projects,tasks]=await Promise.all([
+      client.from("teams").select("id,name,specialty,zone,description,status,created_at").order("created_at",{ascending:false}),
+      client.from("team_members").select("id,team_id,professional_id,member_role,professional:professionals(full_name,code,specialty)").order("created_at"),
+      client.from("professionals").select("id,full_name,code,specialty,zone").eq("status","approved").order("full_name"),
+      client.from("projects").select("id,title,location").order("created_at",{ascending:false}),
+      client.from("project_tasks").select("id,project_id,title,description,status,priority,due_date,assigned_team_id,project:projects(title),team:teams(name)").order("created_at",{ascending:false})
+    ]);
+    const showError=(body,cols,label,error)=>{body.replaceChildren();const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=cols;td.textContent=errorText(label,error);tr.append(td);body.append(tr);};
+    if(teams.error){teamsBody.textContent=errorText("Equipas",teams.error);message(dashboardMessage,errorText("Equipas",teams.error));return;}
+    const teamRows=teams.data||[], memberRows=members.data||[];
+    const fillSelect=(selector,items,placeholder,labelFn)=>{const select=document.querySelector(selector);if(!select)return;const old=select.value;select.replaceChildren(new Option(placeholder,""));items.forEach(item=>select.add(new Option(labelFn(item),item.id)));if(items.some(x=>x.id===old))select.value=old;};
+    fillSelect("#team-member-team",teamRows.filter(t=>t.status==="active"),"Seleccione a equipa",t=>t.name+" · "+(t.zone||"Sem zona"));
+    fillSelect("#task-team",teamRows.filter(t=>t.status==="active"),"Por atribuir",t=>t.name);
+    if(!pros.error)fillSelect("#team-member-professional",pros.data||[],"Seleccione o profissional",p=>(p.code||"")+" · "+p.full_name+" · "+p.specialty);
+    if(!projects.error)fillSelect("#task-project",projects.data||[],"Seleccione o projecto",p=>p.title+" · "+(p.location||""));
+    teamsBody.replaceChildren();
+    if(!teamRows.length){teamsBody.textContent="Ainda não existem equipas. Crie a primeira no formulário acima.";}
+    teamRows.forEach(team=>{
+      const card=document.createElement("article");card.className="project-item";
+      const info=document.createElement("div");info.className="project-item-info";
+      const title=document.createElement("strong");title.textContent=team.name+" · "+(team.status==="active"?"Activa":team.status==="inactive"?"Inactiva":"Arquivada");
+      const meta=document.createElement("small");meta.textContent=[team.specialty,team.zone,team.description].filter(Boolean).join(" · ")||"Sem descrição";
+      const roster=document.createElement("small");const list=memberRows.filter(m=>m.team_id===team.id);roster.textContent=list.length?list.map(m=>(m.professional?.full_name||"Profissional")+" ("+(m.member_role||"Membro")+")").join(" · "):"Sem profissionais associados";
+      info.append(title,meta,roster);card.append(info);
+      const actions=document.createElement("div");actions.className="project-actions";
+      const toggle=document.createElement("button");toggle.type="button";toggle.className="ghost";toggle.textContent=team.status==="active"?"Desactivar":"Activar";
+      toggle.addEventListener("click",async()=>{toggle.disabled=true;const {error}=await client.from("teams").update({status:team.status==="active"?"inactive":"active"}).eq("id",team.id);if(error){message(dashboardMessage,errorText("Estado da equipa",error));toggle.disabled=false;return;}await loadOperations();});
+      actions.append(toggle);card.append(actions);teamsBody.append(card);
+      list.forEach(member=>{
+        const line=document.createElement("div");line.className="project-item";
+        const label=document.createElement("small");label.textContent="↳ "+(member.professional?.full_name||"Profissional")+" · "+member.member_role;
+        const remove=document.createElement("button");remove.type="button";remove.className="ghost danger";remove.textContent="Remover";remove.addEventListener("click",async()=>{if(!confirm("Remover este profissional da equipa?"))return;const {error}=await client.from("team_members").delete().eq("id",member.id);if(error){message(dashboardMessage,errorText("Remover membro",error));return;}await loadOperations();});
+        line.append(label,remove);teamsBody.append(line);
+      });
+    });
+    tasksBody.replaceChildren();
+    if(tasks.error)showError(tasksBody,6,"Tarefas",tasks.error);
+    else if(!(tasks.data||[]).length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="Ainda não existem etapas registadas.";tr.append(td);tasksBody.append(tr);}
+    else (tasks.data||[]).forEach(task=>{
+      const tr=document.createElement("tr");
+      const title=document.createElement("td");title.textContent=(task.project?.title||"Projecto")+" · "+task.title+(task.description?" — "+task.description:"");
+      const team=document.createElement("td");team.textContent=task.team?.name||"Por atribuir";
+      const priority=document.createElement("td");priority.textContent=({low:"Baixa",normal:"Normal",high:"Alta",urgent:"Urgente"})[task.priority]||task.priority;
+      const due=document.createElement("td");due.textContent=task.due_date?new Date(task.due_date+"T00:00:00").toLocaleDateString("pt-PT"):"—";
+      const status=document.createElement("td");const select=document.createElement("select");select.setAttribute("aria-label","Estado da tarefa "+task.title);
+      [["todo","Por iniciar"],["in_progress","Em execução"],["blocked","Bloqueada"],["done","Concluída"],["cancelled","Cancelada"]].forEach(([v,l])=>select.add(new Option(l,v)));select.value=task.status;status.append(select);
+      const action=document.createElement("td");const save=document.createElement("button");save.type="button";save.className="ghost";save.textContent="Guardar estado";save.addEventListener("click",async()=>{save.disabled=true;const {error}=await client.from("project_tasks").update({status:select.value}).eq("id",task.id);if(error){message(dashboardMessage,errorText("Actualizar tarefa",error));save.disabled=false;return;}message(dashboardMessage,"Estado da etapa actualizado.");save.disabled=false;});action.append(save);
+      tr.append(title,team,priority,due,status,action);tasksBody.append(tr);
+    });
+    if(members.error)message(dashboardMessage,errorText("Membros das equipas",members.error));
+    if(pros.error)message(dashboardMessage,errorText("Profissionais para equipas",pros.error));
+    if(projects.error)message(dashboardMessage,errorText("Projectos para tarefas",projects.error));
+  }
+  document.querySelector("#work-team-form")?.addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;
+    const record={name:String(data.get("name")||"").trim(),specialty:String(data.get("specialty")||"").trim(),zone:String(data.get("zone")||"").trim(),description:String(data.get("description")||"").trim(),status:"active"};
+    const {error}=await client.from("teams").insert(record);
+    if(error)message(dashboardMessage,errorText("Criar equipa",error));else{form.reset();message(dashboardMessage,"Equipa criada.");await loadOperations();}
+    button.disabled=false;
+  });
+  document.querySelector("#team-professional-form")?.addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;
+    const record={team_id:String(data.get("team_id")||""),professional_id:String(data.get("professional_id")||""),member_role:String(data.get("member_role")||"Membro").trim()||"Membro"};
+    const {error}=await client.from("team_members").insert(record);
+    if(error)message(dashboardMessage,errorText("Adicionar profissional à equipa",error));else{form.reset();message(dashboardMessage,"Profissional associado à equipa.");await loadOperations();}
+    button.disabled=false;
+  });
+  document.querySelector("#work-task-form")?.addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;
+    const record={project_id:String(data.get("project_id")||""),title:String(data.get("title")||"").trim(),description:String(data.get("description")||"").trim(),assigned_team_id:String(data.get("assigned_team_id")||"")||null,priority:String(data.get("priority")||"normal"),due_date:String(data.get("due_date")||"")||null};
+    const {error}=await client.from("project_tasks").insert(record);
+    if(error)message(dashboardMessage,errorText("Registar etapa",error));else{form.reset();message(dashboardMessage,"Etapa registada.");await loadOperations();}
+    button.disabled=false;
+  });
+  document.querySelector("#refresh-operations")?.addEventListener("click",loadOperations);
 
   let customerCache=[];
   async function loadCustomers(){
