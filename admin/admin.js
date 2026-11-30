@@ -198,7 +198,7 @@
       });
     }
     message(dashboardMessage,errors.length ? "Algumas áreas não carregaram: "+errors.join(" | ") : "Dados actualizados com sucesso.");
-    await Promise.all([loadReviews(),loadCustomers(),loadOperations(),loadComplaints(),loadActivity()]);
+    await Promise.all([loadReviews(),loadCustomers(),loadOperations(),loadComplaints(),loadActivity(),loadProjectCosts()]);
   }
 
   const detailPanel=document.querySelector("#professional-detail-panel");
@@ -380,6 +380,43 @@
   });
   document.querySelector("#refresh-operations")?.addEventListener("click",loadOperations);
 
+  const moneyMZN=value=>new Intl.NumberFormat("pt-MZ",{style:"currency",currency:"MZN",minimumFractionDigits:2}).format(Number(value)||0);
+  async function loadProjectCosts(){
+    const body=document.querySelector("#project-costs-list");if(!body)return;
+    const projectSelect=document.querySelector("#cost-project");
+    const [projects,costs]=await Promise.all([
+      client.from("projects").select("id,title").order("created_at",{ascending:false}),
+      client.from("project_cost_items").select("id,project_id,category,description,quantity,unit,estimated_unit_cost,actual_total,projects(title),created_at").order("created_at",{ascending:false})
+    ]);
+    if(projects.error||costs.error){body.innerHTML='<tr><td colspan="7">Não foi possível carregar custos. Confirme a migração SQL e as permissões.</td></tr>';message(dashboardMessage,errorText("Custos de projectos",projects.error||costs.error));return;}
+    if(projectSelect){const previous=projectSelect.value;projectSelect.replaceChildren(new Option("Seleccione um projecto",""));(projects.data||[]).forEach(p=>projectSelect.add(new Option(p.title,p.id)));if(previous)projectSelect.value=previous;}
+    body.replaceChildren();let estimated=0,actual=0;
+    const labels={material:"Materiais",labor:"Mão de obra",transport:"Transporte",equipment:"Equipamento",other:"Outros"};
+    (costs.data||[]).forEach(item=>{
+      const qty=Number(item.quantity)||0,est=qty*(Number(item.estimated_unit_cost)||0),act=item.actual_total===null?null:Number(item.actual_total);
+      estimated+=est;if(act!==null)actual+=act;
+      const tr=document.createElement("tr");
+      [item.projects?.title||"Projecto",labels[item.category]||item.category,item.description,qty+" "+(item.unit||""),moneyMZN(est),act===null?"Por apurar":moneyMZN(act)].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td);});
+      const action=document.createElement("td");const remove=document.createElement("button");remove.type="button";remove.className="ghost danger";remove.textContent="Remover";remove.addEventListener("click",async()=>{if(!confirm("Remover este registo de custo?"))return;const {error}=await client.from("project_cost_items").delete().eq("id",item.id);if(error){message(dashboardMessage,errorText("Remoção",error));return;}await loadProjectCosts();});action.append(remove);tr.append(action);body.append(tr);
+    });
+    if(!costs.data?.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="Ainda não existem custos registados.";tr.append(td);body.append(tr);}
+    const actualKnown=(costs.data||[]).filter(x=>x.actual_total!==null).length;
+    const actualEl=document.querySelector("#cost-actual-total");if(actualEl)actualEl.textContent=moneyMZN(actual);
+    const estEl=document.querySelector("#cost-estimated-total");if(estEl)estEl.textContent=moneyMZN(estimated);
+    const diffEl=document.querySelector("#cost-difference-total");if(diffEl)diffEl.textContent=moneyMZN(actual-estimated);
+    if(actualEl)actualEl.title=actualKnown+" registo(s) com custo realizado apurado";
+  }
+  document.querySelector("#project-cost-form")?.addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;
+    const fd=new FormData(form),actual=String(fd.get("actual_total")||"").trim();
+    const record={project_id:fd.get("project_id"),category:fd.get("category"),description:String(fd.get("description")).trim(),quantity:Number(fd.get("quantity")),unit:String(fd.get("unit")||"unidade").trim(),estimated_unit_cost:Number(fd.get("estimated_unit_cost")),actual_total:actual===""?null:Number(actual)};
+    const {error}=await client.from("project_cost_items").insert(record);
+    button.disabled=false;
+    if(error){message(dashboardMessage,errorText("Não foi possível guardar o custo",error));return;}
+    form.reset();form.elements.quantity.value="1";form.elements.unit.value="unidade";form.elements.estimated_unit_cost.value="0";
+    message(dashboardMessage,"Custo de projecto registado.");await loadProjectCosts();
+  });
+  document.querySelector("#refresh-project-costs")?.addEventListener("click",loadProjectCosts);
   async function loadComplaints(){
     const body=document.querySelector("#complaints-list");if(!body)return;
     const [items,customers,pros,projects]=await Promise.all([
