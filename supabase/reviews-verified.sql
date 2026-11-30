@@ -1,4 +1,5 @@
 -- ATER — avaliações verificadas por convite e moderação administrativa.
+create extension if not exists pgcrypto with schema extensions;
 -- Executar depois de ater-platform.sql e professionals-profile-cv.sql.
 -- ATER não recebe pagamentos; a verificação é feita por convite associado a um profissional/trabalho.
 
