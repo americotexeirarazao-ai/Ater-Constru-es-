@@ -213,7 +213,14 @@
     const grid=document.createElement("div");grid.className="admin-profile-details";
     fields.forEach(([label,value])=>{if(!value)return;const item=document.createElement("div");const strong=document.createElement("strong");strong.textContent=label;const span=document.createElement("span");span.textContent=String(value);item.append(strong,span);grid.append(item);});
     detailPanel.append(grid);
-    const historyTitle=document.createElement("h4");historyTitle.textContent="Histórico de actividade";detailPanel.append(historyTitle);
+    const workTitle=document.createElement("h4");workTitle.textContent="Histórico de trabalhos atribuídos directamente";detailPanel.append(workTitle);
+    const workHistory=document.createElement("div");workHistory.className="admin-profile-history";workHistory.textContent="A carregar trabalhos…";detailPanel.append(workHistory);
+    const {data:workRows,error:workError}=await client.from("project_tasks").select("title,status,priority,due_date,created_at,project:projects(title,location),team:teams(name)").eq("assigned_professional_id",person.id).order("created_at",{ascending:false}).limit(100);
+    workHistory.replaceChildren();
+    if(workError){workHistory.textContent="Histórico de trabalhos indisponível. Confirme se a migração de atribuição individual foi executada."; }
+    else if(!workRows?.length){workHistory.textContent="Ainda não existem etapas atribuídas directamente a este profissional."; }
+    else workRows.forEach(task=>{const row=document.createElement("article");const title=document.createElement("strong");title.textContent=task.title;const status=document.createElement("small");status.textContent=({todo:"Por iniciar",in_progress:"Em execução",blocked:"Bloqueada",done:"Concluída",cancelled:"Cancelada"})[task.status]||task.status;const meta=document.createElement("p");meta.textContent=[task.project?.title,task.project?.location,task.team?.name,task.due_date?"Prazo: "+new Date(task.due_date+"T00:00:00").toLocaleDateString("pt-PT"):""].filter(Boolean).join(" · ");row.append(title,status,meta);workHistory.append(row);});
+    const historyTitle=document.createElement("h4");historyTitle.textContent="Histórico de alterações do perfil";detailPanel.append(historyTitle);
     const history=document.createElement("div");history.className="admin-profile-history";history.textContent="A carregar histórico…";detailPanel.append(history);
     const close=document.createElement("button");close.type="button";close.className="ghost";close.textContent="Fechar ficha";close.addEventListener("click",()=>{detailPanel.hidden=true;});detailPanel.append(close);
     detailPanel.scrollIntoView({behavior:"smooth",block:"start"});
@@ -312,7 +319,7 @@
       client.from("team_members").select("id,team_id,professional_id,member_role,professional:professionals(full_name,code,specialty)").order("created_at"),
       client.from("professionals").select("id,full_name,code,specialty,zone").eq("status","approved").order("full_name"),
       client.from("projects").select("id,title,location").order("created_at",{ascending:false}),
-      client.from("project_tasks").select("id,project_id,title,description,status,priority,due_date,assigned_team_id,project:projects(title),team:teams(name)").order("created_at",{ascending:false})
+      client.from("project_tasks").select("id,project_id,title,description,status,priority,due_date,assigned_team_id,assigned_professional_id,project:projects(title),team:teams(name),professional:professionals!project_tasks_assigned_professional_id_fkey(full_name,code)").order("created_at",{ascending:false})
     ]);
     const showError=(body,cols,label,error)=>{body.replaceChildren();const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=cols;td.textContent=errorText(label,error);tr.append(td);body.append(tr);};
     if(teams.error){teamsBody.textContent=errorText("Equipas",teams.error);message(dashboardMessage,errorText("Equipas",teams.error));return;}
@@ -321,6 +328,7 @@
     fillSelect("#team-member-team",teamRows.filter(t=>t.status==="active"),"Seleccione a equipa",t=>t.name+" · "+(t.zone||"Sem zona"));
     fillSelect("#task-team",teamRows.filter(t=>t.status==="active"),"Por atribuir",t=>t.name);
     if(!pros.error)fillSelect("#team-member-professional",pros.data||[],"Seleccione o profissional",p=>(p.code||"")+" · "+p.full_name+" · "+p.specialty);
+     if(!pros.error)fillSelect("#task-professional",pros.data||[],"Sem profissional individual",p=>(p.code||"")+" · "+p.full_name+" · "+p.specialty);
     if(!projects.error)fillSelect("#task-project",projects.data||[],"Seleccione o projecto",p=>p.title+" · "+(p.location||""));
     teamsBody.replaceChildren();
     if(!teamRows.length){teamsBody.textContent="Ainda não existem equipas. Crie a primeira no formulário acima.";}
@@ -348,7 +356,7 @@
     else (tasks.data||[]).forEach(task=>{
       const tr=document.createElement("tr");
       const title=document.createElement("td");title.textContent=(task.project?.title||"Projecto")+" · "+task.title+(task.description?" — "+task.description:"");
-      const team=document.createElement("td");team.textContent=task.team?.name||"Por atribuir";
+      const team=document.createElement("td");team.textContent=[task.team?.name,task.professional?.full_name?(task.professional.code||"")+" · "+task.professional.full_name:""].filter(Boolean).join(" / ")||"Por atribuir";
       const priority=document.createElement("td");priority.textContent=({low:"Baixa",normal:"Normal",high:"Alta",urgent:"Urgente"})[task.priority]||task.priority;
       const due=document.createElement("td");due.textContent=task.due_date?new Date(task.due_date+"T00:00:00").toLocaleDateString("pt-PT"):"—";
       const status=document.createElement("td");const select=document.createElement("select");select.setAttribute("aria-label","Estado da tarefa "+task.title);
@@ -376,7 +384,7 @@
   });
   document.querySelector("#work-task-form")?.addEventListener("submit",async event=>{
     event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;
-    const record={project_id:String(data.get("project_id")||""),title:String(data.get("title")||"").trim(),description:String(data.get("description")||"").trim(),assigned_team_id:String(data.get("assigned_team_id")||"")||null,priority:String(data.get("priority")||"normal"),due_date:String(data.get("due_date")||"")||null};
+    const record={project_id:String(data.get("project_id")||""),title:String(data.get("title")||"").trim(),description:String(data.get("description")||"").trim(),assigned_team_id:String(data.get("assigned_team_id")||"")||null,assigned_professional_id:String(data.get("assigned_professional_id")||"")||null,priority:String(data.get("priority")||"normal"),due_date:String(data.get("due_date")||"")||null};
     const {error}=await client.from("project_tasks").insert(record);
     if(error)message(dashboardMessage,errorText("Registar etapa",error));else{form.reset();message(dashboardMessage,"Etapa registada.");await Promise.all([loadOperations(),loadProjectReport()]);}
     button.disabled=false;
