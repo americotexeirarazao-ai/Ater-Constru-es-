@@ -198,7 +198,7 @@
       });
     }
     message(dashboardMessage,errors.length ? "Algumas áreas não carregaram: "+errors.join(" | ") : "Dados actualizados com sucesso.");
-    await Promise.all([loadReviews(),loadCustomers(),loadOperations(),loadComplaints(),loadActivity(),loadProjectCosts()]);
+    await Promise.all([loadReviews(),loadCustomers(),loadOperations(),loadComplaints(),loadActivity(),loadProjectCosts(),loadProjectReport()]);
   }
 
   const detailPanel=document.querySelector("#professional-detail-panel");
@@ -380,6 +380,74 @@
   });
   document.querySelector("#refresh-operations")?.addEventListener("click",loadOperations);
 
+  async function loadProjectReport(){
+    const select=document.querySelector("#report-project"),content=document.querySelector("#project-report-content");
+    if(!select||!content)return;
+    const previous=select.value;
+    const [projects,tasks,costs,complaints]=await Promise.all([
+      client.from("projects").select("id,title,location,status,created_at").order("created_at",{ascending:false}),
+      client.from("project_tasks").select("id,project_id,title,status,priority,due_date").order("created_at",{ascending:false}),
+      client.from("project_cost_items").select("id,project_id,quantity,estimated_unit_cost,actual_total"),
+      client.from("complaints").select("id,project_id,subject,status,priority,created_at").order("created_at",{ascending:false})
+    ]);
+    const failure=projects.error||tasks.error||costs.error||complaints.error;
+    if(failure){content.textContent=errorText("Relatório da obra",failure);message(dashboardMessage,errorText("Relatório da obra",failure));return;}
+    const projectRows=projects.data||[];
+    select.replaceChildren(new Option("Seleccione um projecto",""));
+    projectRows.forEach(p=>select.add(new Option(p.title,p.id)));
+    if(previous&&projectRows.some(p=>p.id===previous))select.value=previous;
+    const project=projectRows.find(p=>p.id===select.value);
+    if(!project){content.replaceChildren();const note=document.createElement("p");note.className="notice";note.textContent=projectRows.length?"Seleccione uma obra para consultar o relatório.":"Ainda não existem projectos registados.";content.append(note);return;}
+    const projectTasks=(tasks.data||[]).filter(x=>x.project_id===project.id);
+    const activeTasks=projectTasks.filter(x=>x.status!=="cancelled");
+    const done=activeTasks.filter(x=>x.status==="done").length;
+    const inProgress=activeTasks.filter(x=>x.status==="in_progress").length;
+    const blocked=activeTasks.filter(x=>x.status==="blocked").length;
+    const pending=activeTasks.filter(x=>x.status==="todo").length;
+    const percent=activeTasks.length?Math.round(done/activeTasks.length*100):0;
+    const projectCosts=(costs.data||[]).filter(x=>x.project_id===project.id);
+    const estimated=projectCosts.reduce((sum,x)=>sum+(Number(x.quantity)||0)*(Number(x.estimated_unit_cost)||0),0);
+    const actualKnown=projectCosts.filter(x=>x.actual_total!==null);
+    const actual=actualKnown.reduce((sum,x)=>sum+(Number(x.actual_total)||0),0);
+    const projectComplaints=(complaints.data||[]).filter(x=>x.project_id===project.id);
+    const openComplaints=projectComplaints.filter(x=>!["resolved","closed"].includes(x.status));
+    const overdue=activeTasks.filter(x=>x.due_date&&x.due_date<new Date().toISOString().slice(0,10)&&!["done","cancelled"].includes(x.status));
+    content.replaceChildren();
+    const heading=document.createElement("div");heading.className="report-project-heading";
+    const name=document.createElement("h3");name.textContent=project.title;
+    const location=document.createElement("p");location.textContent=project.location||"Localização não indicada";
+    heading.append(name,location);content.append(heading);
+    const grid=document.createElement("div");grid.className="report-metrics";
+    const metric=(label,value,detail)=>{const card=document.createElement("article");const small=document.createElement("span");small.textContent=label;const strong=document.createElement("strong");strong.textContent=value;card.append(small,strong);if(detail){const note=document.createElement("small");note.textContent=detail;card.append(note);}grid.append(card);};
+    metric("Progresso",percent+"%",done+" de "+activeTasks.length+" etapas concluídas");
+    metric("Em execução",String(inProgress),"Etapas actualmente em curso");
+    metric("Bloqueadas",String(blocked),"Precisam de acompanhamento");
+    metric("Por iniciar",String(pending),"Etapas ainda pendentes");
+    metric("Custo estimado",moneyMZN(estimated),projectCosts.length+" registo(s) de custo");
+    metric("Custo realizado",moneyMZN(actual),actualKnown.length+" de "+projectCosts.length+" custos apurados");
+    metric("Ocorrências abertas",String(openComplaints.length),projectComplaints.length+" no total");
+    metric("Etapas em atraso",String(overdue.length),"Prazo ultrapassado e não concluídas");
+    content.append(grid);
+    const progress=document.createElement("div");progress.className="report-progress";
+    const progressLabel=document.createElement("div");progressLabel.className="report-progress-label";
+    const progressText=document.createElement("strong");progressText.textContent="Execução das etapas";
+    const progressValue=document.createElement("span");progressValue.textContent=percent+"%";
+    progressLabel.append(progressText,progressValue);
+    const track=document.createElement("div");track.className="report-progress-track";const fill=document.createElement("span");fill.style.width=percent+"%";track.append(fill);
+    progress.append(progressLabel,track);content.append(progress);
+    const addList=(title,items,empty,format)=>{
+      const section=document.createElement("section");section.className="report-list";
+      const h=document.createElement("h4");h.textContent=title;section.append(h);
+      if(!items.length){const p=document.createElement("p");p.className="notice";p.textContent=empty;section.append(p);}
+      else{const ul=document.createElement("ul");items.forEach(item=>{const li=document.createElement("li");li.textContent=format(item);ul.append(li);});section.append(ul);}
+      content.append(section);
+    };
+    addList("Etapas que precisam de atenção",[...overdue,...projectTasks.filter(x=>x.status==="blocked"&&!overdue.some(y=>y.id===x.id))],"Não há etapas atrasadas ou bloqueadas.",x=>x.title+" · "+(x.status==="blocked"?"Bloqueada":"Em atraso"));
+    addList("Ocorrências por resolver",openComplaints,"Não há ocorrências abertas.",x=>x.subject+" · "+({open:"Aberta",investigating:"Em análise"})[x.status]||x.status);
+    const foot=document.createElement("p");foot.className="notice";foot.textContent="Nota: custos realizados consideram apenas os valores já preenchidos; campos por apurar não entram no total.";content.append(foot);
+  }
+  document.querySelector("#report-project")?.addEventListener("change",loadProjectReport);
+  document.querySelector("#refresh-project-report")?.addEventListener("click",loadProjectReport);
   const moneyMZN=value=>new Intl.NumberFormat("pt-MZ",{style:"currency",currency:"MZN",minimumFractionDigits:2}).format(Number(value)||0);
   let projectCostCache=[];
   const costCategoryLabels={material:"Materiais",labor:"Mão de obra",transport:"Transporte",equipment:"Equipamento",other:"Outros"};
