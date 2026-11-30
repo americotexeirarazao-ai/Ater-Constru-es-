@@ -37,6 +37,31 @@
     await loadDashboard();
   }
 
+  let inquiryCache=[];
+  function renderInquiryRows(){
+    const body=document.querySelector("#inquiries-list");
+    if(!body)return;
+    const query=(document.querySelector("#inquiry-search")?.value||"").trim().toLocaleLowerCase("pt");
+    const status=document.querySelector("#inquiry-status-filter")?.value||"all";
+    const rows=inquiryCache.filter(item=>{
+      const haystack=[item.name,item.email,item.phone,item.service,item.location,item.neighborhood,item.message].filter(Boolean).join(" ").toLocaleLowerCase("pt");
+      return haystack.includes(query)&&(status==="all"||item.status===status);
+    });
+    body.replaceChildren();
+    if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent=inquiryCache.length?"Nenhum pedido corresponde à pesquisa.":"Ainda não existem pedidos.";tr.append(td);body.append(tr);return;}
+    const labels={novo:"Novo",em_analise:"Em análise",respondido:"Respondido",arquivado:"Arquivado"};
+    rows.forEach(item=>{
+      const tr=document.createElement("tr");
+      [item.name,item.service,[item.location,item.neighborhood].filter(Boolean).join(" · ")||"—",new Date(item.created_at).toLocaleDateString("pt-PT"),labels[item.status]||item.status,[item.phone,item.email].filter(Boolean).join(" · ")||"—"].forEach(value=>{const td=document.createElement("td");td.textContent=value||"—";tr.append(td);});
+      const actions=document.createElement("td");actions.className="inquiry-actions";
+      const details=document.createElement("button");details.type="button";details.className="ghost";details.textContent="Ver pedido";
+      details.addEventListener("click",()=>{const extra=[item.message,item.budget_range?"Orçamento indicado: "+item.budget_range:"",item.email?"Email: "+item.email:""].filter(Boolean).join("\n\n");window.alert("Pedido de "+item.name+"\n\n"+extra);});
+      const select=document.createElement("select");select.setAttribute("aria-label","Estado do pedido de "+item.name);
+      [["novo","Novo"],["em_analise","Em análise"],["respondido","Respondido"],["arquivado","Arquivado"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=value===item.status;select.append(option);});
+      select.addEventListener("change",async()=>{select.disabled=true;const {error}=await client.from("inquiries").update({status:select.value}).eq("id",item.id);if(error){message(dashboardMessage,errorText("Não foi possível actualizar o pedido",error));select.value=item.status;select.disabled=false;return;}item.status=select.value;message(dashboardMessage,"Estado do pedido actualizado.");renderInquiryRows();});
+      actions.append(details,select);tr.append(actions);body.append(tr);
+    });
+  }
   async function loadDashboard() {
     message(dashboardMessage,"A actualizar dados…");
     const results = await Promise.all([
@@ -51,16 +76,8 @@
 
     if (!inq.error) {
       document.querySelector("#total-inquiries").textContent=inq.data.length;
-      const body=document.querySelector("#inquiries-list"); body.replaceChildren();
-      if(!inq.data.length) body.innerHTML='<tr><td colspan="6">Ainda não existem pedidos.</td></tr>';
-      inq.data.forEach(item=>{
-        const tr=document.createElement("tr");
-        [item.name,item.service,[item.location,item.neighborhood].filter(Boolean).join(" · ")||"—",new Date(item.created_at).toLocaleDateString("pt-PT"),item.status,[item.phone,item.email].filter(Boolean).join(" · ")||"—"].forEach(value=>{
-          const td=document.createElement("td"); td.textContent=value||"—"; tr.append(td);
-        });
-        tr.title=[item.message,item.budget_range ? "Orçamento: "+item.budget_range : ""].filter(Boolean).join("\\n");
-        body.append(tr);
-      });
+      inquiryCache=inq.data||[];
+      renderInquiryRows();
     } else errors.push(errorText("Pedidos",inq.error));
 
     if (!fresh.error) document.querySelector("#new-inquiries").textContent=fresh.count ?? 0;
@@ -175,6 +192,8 @@
   });
   document.querySelector("#logout").addEventListener("click",async()=>{await client.auth.signOut();await checkAdmin(null);});
   document.querySelector("#refresh").addEventListener("click",loadDashboard);
+  document.querySelector("#inquiry-search")?.addEventListener("input",renderInquiryRows);
+  document.querySelector("#inquiry-status-filter")?.addEventListener("change",renderInquiryRows);
   document.querySelector("#team-member-form")?.addEventListener("submit",async event=>{
     event.preventDefault();
     const form=event.currentTarget;const data=new FormData(form);
