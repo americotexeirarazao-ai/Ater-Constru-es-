@@ -25,6 +25,17 @@ const supabaseReady = window.supabase && window.ATER_SUPABASE_URL && window.ATER
 const db = supabaseReady ? window.supabase.createClient(window.ATER_SUPABASE_URL, window.ATER_SUPABASE_ANON_KEY) : null;
 
 if (form && hint) {
+  const requiredContactFields=[...form.querySelectorAll("[required]")];
+  const updateContactProgress=()=>{
+    const done=requiredContactFields.filter(field=>field.type==="checkbox"?field.checked:field.value.trim()!=="").length;
+    const percent=Math.round(done/requiredContactFields.length*100);
+    const label=document.querySelector("#contact-progress-label"),bar=document.querySelector("#contact-progress-bar");
+    if(label)label.textContent=percent+"%";
+    if(bar)bar.style.width=percent+"%";
+  };
+  form.addEventListener("input",updateContactProgress);
+  form.addEventListener("change",updateContactProgress);
+  updateContactProgress();
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const data = new FormData(form);
