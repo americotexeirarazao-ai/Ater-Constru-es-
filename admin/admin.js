@@ -38,6 +38,16 @@
     await loadDashboard();
   }
 
+  function applyProfessionalFilters(){
+    const list=document.querySelector("#professionals-list");
+    if(!list)return;
+    const query=(document.querySelector("#professional-search-admin")?.value||"").trim().toLocaleLowerCase("pt");
+    const status=document.querySelector("#professional-status-filter")?.value||"all";
+    [...list.querySelectorAll("tr")].forEach(row=>{
+      const hasPerson=!!row.dataset.status;
+      row.hidden=hasPerson&&(!row.textContent.toLocaleLowerCase("pt").includes(query)||(status!=="all"&&row.dataset.status!==status));
+    });
+  }
   let inquiryCache=[];
   let canManageTeam=false;
   function renderInquiryRows(){
@@ -132,6 +142,7 @@
       const labels={pending:"Pendente",approved:"Aprovado",unavailable:"Indisponível",suspended:"Suspenso",rejected:"Rejeitado"};
       professionals.data.forEach(person=>{
         const tr=document.createElement("tr");
+        tr.dataset.status=person.status||"pending";
         const identity=document.createElement("td");identity.textContent=(person.code||"Sem código")+" · "+person.full_name+(person.profile_photo_url&&person.consent_photo_public?" · Fotografia autorizada":"");
         const specialty=document.createElement("td");specialty.textContent=person.specialty;
         const zone=document.createElement("td");zone.textContent=person.zone;
@@ -152,6 +163,7 @@
         });
         actions.append(document.createElement("br"),select);
         tr.append(identity,specialty,zone,experience,availability,consent,phone,actions);pros.append(tr);
+        applyProfessionalFilters();
       });
     } else {
       document.querySelector("#total-professionals").textContent="Erro";
@@ -197,6 +209,8 @@
   document.querySelector("#refresh").addEventListener("click",loadDashboard);
   document.querySelector("#inquiry-search")?.addEventListener("input",renderInquiryRows);
   document.querySelector("#inquiry-status-filter")?.addEventListener("change",renderInquiryRows);
+  document.querySelector("#professional-search-admin")?.addEventListener("input",applyProfessionalFilters);
+  document.querySelector("#professional-status-filter")?.addEventListener("change",applyProfessionalFilters);
   document.querySelector("#team-member-form")?.addEventListener("submit",async event=>{
     event.preventDefault();
     const form=event.currentTarget;const data=new FormData(form);
