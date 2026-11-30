@@ -44,3 +44,5 @@ button:disabled{opacity:.6;cursor:wait}
 .admin-profile-history small{color:var(--muted);font-size:10px;margin-top:4px}
 .admin-profile-history p{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
 @media(max-width:650px){.admin-profile-details{grid-template-columns:1fr}}
+
+#work-teams-list{display:grid;gap:8px;margin:16px 0}#work-teams-list>.project-item{background:#fbfcf9;border:1px solid var(--line);padding:13px}#work-teams-list>.project-item small{display:block;white-space:normal;line-height:1.5}#work-teams-list>.project-item .project-item-info{gap:6px}#work-tasks-list select{min-width:130px;padding:8px;font-size:11px}@media(max-width:650px){#work-teams-list>.project-item{align-items:flex-start}}
