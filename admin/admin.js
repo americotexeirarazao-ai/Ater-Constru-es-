@@ -436,6 +436,8 @@
     message(dashboardMessage,"Custo de projecto registado.");await loadProjectCosts();
   });
   document.querySelector("#refresh-project-costs")?.addEventListener("click",loadProjectCosts);
+  document.querySelector("#cost-filter")?.addEventListener("change",loadProjectCosts);
+  document.querySelector("#export-project-costs")?.addEventListener("click",exportProjectCosts);
   async function loadComplaints(){
     const body=document.querySelector("#complaints-list");if(!body)return;
     const [items,customers,pros,projects]=await Promise.all([
