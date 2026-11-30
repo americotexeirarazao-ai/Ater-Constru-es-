@@ -184,3 +184,13 @@ if(publicProjects&&db){
     });
   });
 }
+
+/* Ecrã de abertura: animação breve, sem bloquear a utilização da plataforma. */
+const aterSplash = document.querySelector("#ater-splash");
+if (aterSplash) {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.setTimeout(() => {
+    aterSplash.classList.add("is-leaving");
+    window.setTimeout(() => aterSplash.remove(), 550);
+  }, reducedMotion ? 250 : 1850);
+}
