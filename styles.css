@@ -379,3 +379,18 @@ body{background:#07170f;color:#f5f7f1}
 @keyframes splash-copy-enter{to{opacity:1;transform:translateY(0)}}
 @keyframes splash-progress-run{to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.brand-mark,.brand-mark>span,.brand-mark::after{animation:none!important}.ater-splash{transition-duration:.15s}.splash-mark,.splash-letter,.splash-plus,.splash-name,.splash-tagline,.splash-progress,.splash-progress i{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important}}
+
+
+/* Microinteracções da plataforma: entrada suave, cartões vivos e navegação refinada */
+.reveal-ready .reveal{transition:opacity .62s cubic-bezier(.2,.7,.2,1),transform .62s cubic-bezier(.2,.7,.2,1);transition-delay:var(--reveal-delay,0ms)}
+.service-card,.professional-public-card,.public-project-card,.featured-project{transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.service-card:hover,.professional-public-card:hover,.public-project-card:hover{transform:translateY(-5px);border-color:rgba(197,214,107,.58);box-shadow:0 16px 34px rgba(8,24,15,.13)}
+.public-project-media img{transition:transform .55s cubic-bezier(.2,.7,.2,1),filter .35s ease}
+.public-project-card:hover .public-project-media img{transform:scale(1.035);filter:saturate(1.06)}
+.service-arrow,.button,.nav-cta,.footer-links a{transition:color .22s ease,background-color .22s ease,border-color .22s ease,transform .22s ease}
+.button:hover,.nav-cta:hover{transform:translateY(-2px)}
+.main-nav a:not(.nav-cta){position:relative}
+.main-nav a:not(.nav-cta)::after{content:"";position:absolute;left:0;right:100%;bottom:-7px;height:2px;background:var(--green);transition:right .25s ease}
+.main-nav a:not(.nav-cta):hover::after{right:0}
+@media(hover:none){.service-card:hover,.professional-public-card:hover,.public-project-card:hover,.button:hover,.nav-cta:hover{transform:none;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.reveal-ready .reveal{opacity:1;transform:none;transition:none}.service-card,.professional-public-card,.public-project-card,.featured-project,.public-project-media img,.button,.nav-cta,.footer-links a{transition:none!important}}
