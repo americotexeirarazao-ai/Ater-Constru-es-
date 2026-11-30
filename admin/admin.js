@@ -18,7 +18,7 @@
 
   async function checkAdmin(session) {
     if (!session) { loginView.hidden=false; dashboard.hidden=true; return; }
-    const owner = session.user?.app_metadata?.role === "ater_admin";
+    const owner = session.user?.app_metadata?.role === "ater_admin";\n    canManageTeam=owner;
     let member = null;
     if (!owner) {
       const membership = await client.from("ater_admin_members").select("role,active,display_name").eq("user_id",session.user.id).maybeSingle();
@@ -37,7 +37,7 @@
     await loadDashboard();
   }
 
-  let inquiryCache=[];
+  let inquiryCache=[];\n  let canManageTeam=false;
   function renderInquiryRows(){
     const body=document.querySelector("#inquiries-list");
     if(!body)return;
@@ -178,7 +178,7 @@
           if(error){message(dashboardMessage,errorText("Não foi possível alterar o acesso",error));button.disabled=false;return;}
           await loadDashboard();
         });
-        action.append(button);tr.append(name,id,role,status,action);teamList.append(tr);
+        if(canManageTeam) action.append(button); else action.textContent="Gestão reservada ao administrador principal";\n        tr.append(name,id,role,status,action);teamList.append(tr);
       });
     }
     message(dashboardMessage,errors.length ? "Algumas áreas não carregaram: "+errors.join(" | ") : "Dados actualizados com sucesso.");
