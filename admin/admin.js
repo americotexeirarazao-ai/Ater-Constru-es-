@@ -381,6 +381,21 @@
   document.querySelector("#refresh-operations")?.addEventListener("click",loadOperations);
 
   const moneyMZN=value=>new Intl.NumberFormat("pt-MZ",{style:"currency",currency:"MZN",minimumFractionDigits:2}).format(Number(value)||0);
+  let projectCostCache=[];
+  const costCategoryLabels={material:"Materiais",labor:"Mão de obra",transport:"Transporte",equipment:"Equipamento",other:"Outros"};
+  function exportProjectCosts(){
+    const selected=document.querySelector("#cost-filter")?.value||"";
+    const rows=projectCostCache.filter(item=>!selected||item.project_id===selected);
+    if(!rows.length){message(dashboardMessage,"Não há custos para exportar com este filtro.");return;}
+    const headers=["Projecto","Categoria","Descrição","Quantidade","Unidade","Custo estimado unitário (MZN)","Total estimado (MZN)","Total realizado (MZN)","Data"];
+    const escapeCsv=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+    const lines=[headers,...rows.map(item=>[item.projects?.title||"Projecto",costCategoryLabels[item.category]||item.category,item.description,item.quantity,item.unit,item.estimated_unit_cost,(Number(item.quantity)||0)*(Number(item.estimated_unit_cost)||0),item.actual_total??"",item.created_at?new Date(item.created_at).toLocaleDateString("pt-PT"):""])]
+      .map(row=>row.map(escapeCsv).join(";"));
+    const blob=new Blob(["\\uFEFF"+lines.join("\\r\\n")],{type:"text/csv;charset=utf-8;"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="ATER-custos-projecto.csv";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+    message(dashboardMessage,"Ficheiro CSV preparado com "+rows.length+" registo(s).");
+  }
   async function loadProjectCosts(){
     const body=document.querySelector("#project-costs-list");if(!body)return;
     const projectSelect=document.querySelector("#cost-project");
@@ -390,17 +405,21 @@
     ]);
     if(projects.error||costs.error){body.innerHTML='<tr><td colspan="7">Não foi possível carregar custos. Confirme a migração SQL e as permissões.</td></tr>';message(dashboardMessage,errorText("Custos de projectos",projects.error||costs.error));return;}
     if(projectSelect){const previous=projectSelect.value;projectSelect.replaceChildren(new Option("Seleccione um projecto",""));(projects.data||[]).forEach(p=>projectSelect.add(new Option(p.title,p.id)));if(previous)projectSelect.value=previous;}
+    const filterSelect=document.querySelector("#cost-filter");
+    if(filterSelect){const previous=filterSelect.value;filterSelect.replaceChildren(new Option("Todos os projectos",""));(projects.data||[]).forEach(p=>filterSelect.add(new Option(p.title,p.id)));if(previous)filterSelect.value=previous;}
+    projectCostCache=costs.data||[];
+    const selected=filterSelect?.value||"";
+    const visibleCosts=projectCostCache.filter(item=>!selected||item.project_id===selected);
     body.replaceChildren();let estimated=0,actual=0;
-    const labels={material:"Materiais",labor:"Mão de obra",transport:"Transporte",equipment:"Equipamento",other:"Outros"};
-    (costs.data||[]).forEach(item=>{
+    (visibleCosts).forEach(item=>{
       const qty=Number(item.quantity)||0,est=qty*(Number(item.estimated_unit_cost)||0),act=item.actual_total===null?null:Number(item.actual_total);
       estimated+=est;if(act!==null)actual+=act;
       const tr=document.createElement("tr");
-      [item.projects?.title||"Projecto",labels[item.category]||item.category,item.description,qty+" "+(item.unit||""),moneyMZN(est),act===null?"Por apurar":moneyMZN(act)].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td);});
+      [item.projects?.title||"Projecto",costCategoryLabels[item.category]||item.category,item.description,qty+" "+(item.unit||""),moneyMZN(est),act===null?"Por apurar":moneyMZN(act)].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td);});
       const action=document.createElement("td");const remove=document.createElement("button");remove.type="button";remove.className="ghost danger";remove.textContent="Remover";remove.addEventListener("click",async()=>{if(!confirm("Remover este registo de custo?"))return;const {error}=await client.from("project_cost_items").delete().eq("id",item.id);if(error){message(dashboardMessage,errorText("Remoção",error));return;}await loadProjectCosts();});action.append(remove);tr.append(action);body.append(tr);
     });
-    if(!costs.data?.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="Ainda não existem custos registados.";tr.append(td);body.append(tr);}
-    const actualKnown=(costs.data||[]).filter(x=>x.actual_total!==null).length;
+    if(!visibleCosts.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent=projectCostCache.length?"Não há custos para este projecto.":"Ainda não existem custos registados.";tr.append(td);body.append(tr);}
+    const actualKnown=visibleCosts.filter(x=>x.actual_total!==null).length;
     const actualEl=document.querySelector("#cost-actual-total");if(actualEl)actualEl.textContent=moneyMZN(actual);
     const estEl=document.querySelector("#cost-estimated-total");if(estEl)estEl.textContent=moneyMZN(estimated);
     const diffEl=document.querySelector("#cost-difference-total");if(diffEl)diffEl.textContent=moneyMZN(actual-estimated);
