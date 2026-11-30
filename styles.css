@@ -396,3 +396,13 @@ body{background:#07170f;color:#f5f7f1}
 @media(prefers-reduced-motion:reduce){.reveal-ready .reveal{opacity:1;transform:none;transition:none}.service-card,.professional-public-card,.public-project-card,.featured-project,.public-project-media img,.button,.nav-cta,.footer-links a{transition:none!important}}
 
 .contact-progress{padding:10px 12px;background:rgba(255,255,255,.06);margin:14px 0}.contact-progress>div{display:flex;justify-content:space-between;font-size:10px;color:#cbd2ca}.contact-progress strong{color:var(--green)}.contact-progress-track{display:block;height:4px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}.contact-progress-track i{display:block;width:0;height:100%;background:var(--green);transition:width .2s ease}
+
+
+/* Cartões de perfil profissional — directório público */
+.professional-card-identity{display:flex;align-items:center;gap:14px;width:100%;min-width:0}
+.professional-card-identity>div{min-width:0}
+.professional-card-photo{width:76px;height:76px;flex:0 0 76px;object-fit:cover;border-radius:50%;border:2px solid #e3e8dc;background:#f1f3ed}
+.professional-card-section{font:700 10px Manrope;letter-spacing:.08em;text-transform:uppercase;color:#657b39;margin:5px 0 -7px}
+.professional-card-meta{font-size:10px!important;color:#778176!important}
+.professional-card-links{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;font-weight:700}
+.professional-card-links a{color:#657b39;text-decoration:underline;text-underline-offset:3px}
