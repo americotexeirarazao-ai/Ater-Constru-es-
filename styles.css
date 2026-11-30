@@ -208,3 +208,89 @@ body{background:#07170f;color:#f5f7f1}
   .contact-form{padding:20px 15px}
 }
 @media(prefers-reduced-motion:reduce){.hero-photo{transition:none}}
+
+
+/* ATER Plataforma — homepage compacta, visual e orientada à acção */
+.platform-hero{min-height:730px;align-items:flex-start}
+.platform-hero .hero-content{padding-top:185px;padding-bottom:175px}
+.platform-hero .hero h1{max-width:680px;font-size:clamp(54px,7vw,86px);line-height:1.02;letter-spacing:-3.8px}
+.platform-hero .hero-copy{max-width:450px;font-size:16px}
+.platform-hero .hero-actions{display:flex;flex-direction:row;align-items:center;gap:14px}
+.button-glass{display:inline-flex;align-items:center;gap:14px;padding:16px 22px;border:1px solid rgba(255,255,255,.55);border-radius:999px;color:#fff;background:rgba(255,255,255,.08);font-size:13px;font-weight:700}
+.button-glass:hover{background:rgba(255,255,255,.17)}
+.hero-location{display:flex;align-items:center;gap:9px;margin-top:30px;color:#d4dfd4;font-size:12px}
+.location-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 5px rgba(208,237,50,.13)}
+.platform-hero .hero-trust{grid-template-columns:repeat(3,1fr);max-width:850px;bottom:28px}
+.platform-hero .hero-trust>div{justify-content:center}
+.platform-hero .hero-trust p{font-size:13px}
+.platform-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:32px}
+.platform-section-head h2{font:800 clamp(30px,4vw,48px)/1.1 Manrope,sans-serif;letter-spacing:-1.7px;margin:12px 0 0;color:#f5f7f1}
+.platform-section-head h2 em{color:var(--green);font-style:normal}
+.section-more{color:var(--green);font-size:12px;font-weight:700;white-space:nowrap;padding-bottom:5px}
+.platform-services{padding-top:82px;padding-bottom:85px}
+.platform-services .service-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+.platform-services .service-card{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px;min-height:155px;padding:20px;background:#10251a;border:1px solid rgba(208,237,50,.16);border-radius:15px;text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
+.platform-services .service-card:hover{transform:translateY(-4px);border-color:var(--green);background:#173421}
+.platform-services .service-icon{font-size:30px;line-height:1;margin:0;color:var(--green)}
+.platform-services .service-card h3{font:700 14px Manrope,sans-serif;color:#f5f7f1;margin:0;max-width:160px}
+.platform-services .service-arrow{position:absolute;right:17px;top:17px;font-size:15px}
+.platform-professionals{padding-top:80px;padding-bottom:85px;background:#0b1d12}
+.platform-professionals .professional-public-card{min-height:205px;box-shadow:0 8px 25px rgba(0,0,0,.12)}
+.platform-professionals .professional-public-card .button{border-radius:999px}
+.platform-projects{padding-top:80px;padding-bottom:85px;background:#06150c}
+.demo-label{font-size:11px;color:#aab7aa}
+.platform-projects .project-filters{margin:0 0 25px}
+.platform-projects .project-image{height:250px}
+.platform-contact{padding-top:82px;padding-bottom:85px}
+.platform-contact h2{font:800 clamp(40px,5vw,60px)/1.08 Manrope,sans-serif;letter-spacing:-2px;max-width:460px}
+.platform-contact .contact-grid{align-items:start}
+.contact-points{display:grid;gap:13px;margin-top:35px;color:#d4e0d2;font-size:13px}
+.contact-points span:before{content:"";display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:11px}
+.platform-contact .contact-form{background:rgba(4,17,9,.48);border:1px solid rgba(208,237,50,.22);border-radius:18px;padding:25px;gap:10px}
+.platform-contact .form-intro strong,.platform-contact .contact-form label{color:#f5f7f1}
+.platform-contact .form-intro span,.platform-contact .field-help{color:#b4c0b4}
+.platform-contact .contact-form input,.platform-contact .contact-form select,.platform-contact .contact-form textarea{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2);color:#f5f7f1;border-radius:8px}
+.platform-contact .contact-form select option{background:#102619;color:#fff}
+.platform-contact .contact-form input::placeholder,.platform-contact .contact-form textarea::placeholder{color:#a6b3a7}
+.platform-contact .contact-form .form-consent{color:#e0e9dd}
+.platform-contact .contact-form .form-hint{background:rgba(208,237,50,.08);border-left-color:var(--green);color:#d2ddd0}
+.more-fields{border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:11px 13px;color:#eaf0e8}
+.more-fields summary{cursor:pointer;font-size:12px;font-weight:700}
+.more-fields-inner{display:grid;gap:6px;padding-top:12px}
+.more-fields-inner label{margin-top:7px}
+.footer-links{display:flex;flex-wrap:wrap;gap:20px}
+.footer-links a{font-size:11px;color:#c2cec2}
+@media(max-width:850px){
+ .platform-services .service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .platform-hero{min-height:720px}
+ .platform-hero .hero-content{padding-top:160px}
+ .platform-hero .hero-trust{max-width:720px}
+ .platform-contact .contact-grid{gap:45px}
+}
+@media(max-width:640px){
+ .platform-hero{min-height:760px}
+ .platform-hero .hero-content{padding-top:130px;padding-bottom:205px}
+ .platform-hero .hero h1{font-size:clamp(45px,11.8vw,60px);letter-spacing:-2.7px;line-height:1.03}
+ .platform-hero .hero-copy{font-size:14px;max-width:330px}
+ .platform-hero .hero-actions{flex-wrap:wrap;gap:10px}
+ .platform-hero .hero-actions .button{padding:14px 17px;font-size:12px}
+ .platform-hero .hero-trust{grid-template-columns:1fr;bottom:13px;padding:8px 14px}
+ .platform-hero .hero-trust>div{justify-content:flex-start;border:0;padding:7px 5px;gap:12px}
+ .platform-hero .hero-trust>div+div{border-top:1px solid rgba(255,255,255,.14)}
+ .platform-hero .trust-icon{font-size:21px}
+ .platform-hero .hero-trust p{font-size:11px}
+ .platform-section-head{align-items:flex-start;flex-direction:column;gap:13px;margin-bottom:23px}
+ .platform-section-head h2{font-size:34px}
+ .platform-services,.platform-professionals,.platform-projects,.platform-contact{padding-top:62px;padding-bottom:62px}
+ .platform-services .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .platform-services .service-card{min-height:125px;padding:16px;gap:13px}
+ .platform-services .service-card h3{font-size:12px}
+ .platform-services .service-icon{font-size:25px}
+ .platform-projects .project-image{height:220px}
+ .platform-contact .contact-grid{gap:25px}
+ .platform-contact .contact-form{padding:18px 14px}
+ .footer-top{gap:22px}
+ .footer-links{order:3;width:100%;gap:14px}
+ .footer-links a{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.platform-services .service-card{transition:none}}
