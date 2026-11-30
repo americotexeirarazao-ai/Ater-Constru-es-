@@ -352,3 +352,30 @@ body{background:#07170f;color:#f5f7f1}
 .public-project-body>p:not(.project-kicker){font-size:13px;line-height:1.7;color:#b9c6b8}
 .public-project-body small{color:var(--green);font-size:11px}
 @media(max-width:640px){.public-projects-grid{grid-template-columns:1fr}.public-project-media{grid-auto-rows:145px}}
+
+
+/* ATER — identidade animada e ecrã de abertura */
+.brand-mark{isolation:isolate;animation:ater-mark-float 4s ease-in-out infinite;box-shadow:0 0 0 0 rgba(208,237,50,0)}
+.brand-mark>span{display:inline-block;animation:ater-plus-pulse 2.8s ease-in-out infinite}
+.brand-mark::after{content:"";position:absolute;inset:-5px;border:1px solid rgba(208,237,50,.0);animation:ater-mark-glow 4s ease-in-out infinite;pointer-events:none}
+.ater-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#07170f;color:#f5f7f1;opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease}
+.ater-splash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.splash-brand{display:flex;flex-direction:column;align-items:center;text-align:center}
+.splash-mark{width:94px;height:94px;position:relative;display:grid;place-items:center;border:2px solid transparent;margin-bottom:24px;animation:splash-mark-enter .9s cubic-bezier(.2,.8,.2,1) both}
+.splash-mark::before{content:"";position:absolute;inset:0;border:2px solid #d0ed32;clip-path:inset(0 100% 0 0);animation:splash-border-draw .8s .12s ease-out forwards}
+.splash-letter{font:800 54px/1 Manrope,sans-serif;opacity:0;transform:translateY(12px) scale(.9);animation:splash-letter-enter .55s .42s cubic-bezier(.2,.8,.2,1) forwards}
+.splash-plus{position:absolute;right:-10px;bottom:-17px;color:#d0ed32;font:800 31px/1 Manrope,sans-serif;opacity:0;animation:splash-plus-enter .4s .88s ease-out forwards}
+.splash-name{font:700 26px/1 Manrope,sans-serif;letter-spacing:7px;margin-left:7px;opacity:0;transform:translateY(8px);animation:splash-copy-enter .55s .65s ease-out forwards}
+.splash-tagline{font:600 9px/1.5 "DM Sans",sans-serif;letter-spacing:3.2px;color:#b9c5b7;margin:11px 0 34px 3px;opacity:0;animation:splash-copy-enter .55s .82s ease-out forwards}
+.splash-progress{width:116px;height:2px;background:rgba(255,255,255,.15);overflow:hidden;opacity:0;animation:splash-copy-enter .3s 1s forwards}
+.splash-progress i{display:block;width:100%;height:100%;background:#d0ed32;transform:scaleX(0);transform-origin:left;animation:splash-progress-run 1.15s 1s ease-in-out forwards}
+@keyframes ater-mark-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes ater-plus-pulse{0%,100%{transform:scale(1);text-shadow:0 0 0 rgba(208,237,50,0)}50%{transform:scale(1.12);text-shadow:0 0 10px rgba(208,237,50,.45)}}
+@keyframes ater-mark-glow{0%,75%,100%{border-color:rgba(208,237,50,0);transform:scale(1)}85%{border-color:rgba(208,237,50,.3);transform:scale(1.08)}}
+@keyframes splash-mark-enter{from{transform:translateY(12px) scale(.88)}to{transform:translateY(0) scale(1)}}
+@keyframes splash-border-draw{to{clip-path:inset(0 0 0 0)}}
+@keyframes splash-letter-enter{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes splash-plus-enter{to{opacity:1;transform:translateY(0)}}
+@keyframes splash-copy-enter{to{opacity:1;transform:translateY(0)}}
+@keyframes splash-progress-run{to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.brand-mark,.brand-mark>span,.brand-mark::after{animation:none!important}.ater-splash{transition-duration:.15s}.splash-mark,.splash-letter,.splash-plus,.splash-name,.splash-tagline,.splash-progress,.splash-progress i{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important}}
