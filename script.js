@@ -64,13 +64,26 @@ if (form && hint) {
   });
 }
 
+// Animação de entrada progressiva para secções e cartões, incluindo conteúdo carregado do Supabase.
+let aterRevealObserver = null;
+const aterRevealTargets = ".platform-section-head, .service-card, .professional-public-card, .public-project-card, .featured-project, .founder-mark-panel, .founder-profile-copy, .contact-form, .hero-trust";
 if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   document.documentElement.classList.add("reveal-ready");
-  document.querySelectorAll(".section-heading, .intro-grid, .service-card, .about-copy, .project-card, .step, .contact-form").forEach(element => element.classList.add("reveal"));
-  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); }
-  }), { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach(element => observer.observe(element));
+  aterRevealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("is-visible");
+      aterRevealObserver.unobserve(entry.target);
+    }
+  }), { threshold: 0.1, rootMargin: "0px 0px -35px 0px" });
+  const aterObserveReveals = root => {
+    root.querySelectorAll(aterRevealTargets).forEach((element, index) => {
+      if (element.classList.contains("reveal")) return;
+      element.classList.add("reveal");
+      element.style.setProperty("--reveal-delay", (index % 4) * 85 + "ms");
+      aterRevealObserver.observe(element);
+    });
+  };
+  aterObserveReveals(document);
 }
 
 let installPrompt = null;
@@ -156,6 +169,11 @@ if (publicProfessionalsList) {
           contact.textContent = "Contactar por WhatsApp ↗";
           card.append(title, specialty, details, description, contact);
           publicProfessionalsList.append(card);
+          if (aterRevealObserver) {
+            card.classList.add("reveal");
+            card.style.setProperty("--reveal-delay", "0ms");
+            aterRevealObserver.observe(card);
+          }
         });
       });
   }
@@ -181,6 +199,11 @@ if(publicProjects&&db){
       const description=document.createElement("p");description.textContent=project.description||"Trabalho realizado pela rede ATER.";
       const location=document.createElement("small");location.textContent=project.location||"Moçambique";
       body.append(category,title,description,location);card.append(media,body);publicProjects.append(card);
+      if (aterRevealObserver) {
+        card.classList.add("reveal");
+        card.style.setProperty("--reveal-delay", (publicProjects.children.length % 4) * 85 + "ms");
+        aterRevealObserver.observe(card);
+      }
     });
   });
 }
