@@ -385,7 +385,7 @@
     if(!select||!content)return;
     const previous=select.value;
     const [projects,tasks,costs,complaints]=await Promise.all([
-      client.from("projects").select("id,title,location,status,created_at").order("created_at",{ascending:false}),
+      client.from("projects").select("id,title,location,created_at").order("created_at",{ascending:false}),
       client.from("project_tasks").select("id,project_id,title,status,priority,due_date").order("created_at",{ascending:false}),
       client.from("project_cost_items").select("id,project_id,quantity,estimated_unit_cost,actual_total"),
       client.from("complaints").select("id,project_id,subject,status,priority,created_at").order("created_at",{ascending:false})
@@ -444,7 +444,7 @@
       content.append(section);
     };
     addList("Etapas que precisam de atenção",[...overdue,...projectTasks.filter(x=>x.status==="blocked"&&!overdue.some(y=>y.id===x.id))],"Não há etapas atrasadas ou bloqueadas.",x=>x.title+" · "+(x.status==="blocked"?"Bloqueada":"Em atraso"));
-    addList("Ocorrências por resolver",openComplaints,"Não há ocorrências abertas.",x=>x.subject+" · "+({open:"Aberta",investigating:"Em análise"})[x.status]||x.status);
+    addList("Ocorrências por resolver",openComplaints,"Não há ocorrências abertas.",x=>x.subject+" · "+(({open:"Aberta",investigating:"Em análise",resolved:"Resolvida",closed:"Fechada"})[x.status]||x.status));
     const foot=document.createElement("p");foot.className="notice";foot.textContent="Nota: custos realizados consideram apenas os valores já preenchidos; campos por apurar não entram no total.";content.append(foot);
   }
   document.querySelector("#report-project")?.addEventListener("change",loadProjectReport);
