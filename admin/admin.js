@@ -18,7 +18,8 @@
 
   async function checkAdmin(session) {
     if (!session) { loginView.hidden=false; dashboard.hidden=true; return; }
-    const owner = session.user?.app_metadata?.role === "ater_admin";\n    canManageTeam=owner;
+    const owner = session.user?.app_metadata?.role === "ater_admin";
+    canManageTeam=owner;
     let member = null;
     if (!owner) {
       const membership = await client.from("ater_admin_members").select("role,active,display_name").eq("user_id",session.user.id).maybeSingle();
