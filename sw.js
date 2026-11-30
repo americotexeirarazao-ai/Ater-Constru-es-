@@ -1,4 +1,4 @@
-const CACHE_NAME = "ater-construcoes-v5";
+const CACHE_NAME = "ater-construcoes-v6";
 const APP_SHELL = ["./", "./index.html", "./styles.css", "./script.js", "./manifest.webmanifest", "./offline.html", "./assets/icon.svg"];
 
 self.addEventListener("install", event => {
