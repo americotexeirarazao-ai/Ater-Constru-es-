@@ -42,3 +42,22 @@ create policy "ATER update customers" on public.customers
 for update to authenticated using (public.has_ater_permission('customers.write')) with check (public.has_ater_permission('customers.write'));
 create policy "ATER delete customers" on public.customers
 for delete to authenticated using (public.has_ater_permission('customers.write'));
+
+-- Operadores podem gerir o cadastro de clientes, conforme a matriz de permissões ATER.
+create or replace function public.has_ater_permission(required_permission text)
+returns boolean
+language sql stable security definer
+set search_path = public, auth
+as $$
+  select
+    coalesce(auth.jwt() -> 'app_metadata' ->> 'role' = 'ater_admin', false)
+    or exists (
+      select 1 from public.ater_admin_members m
+      where m.user_id = auth.uid() and m.active = true
+        and (
+          m.role = 'admin'
+          or (m.role = 'operator' and required_permission in ('dashboard','professionals.read','professionals.update','inquiries.read','inquiries.update','projects.read','projects.update','customers.read','customers.write','teams.read','tasks.read','tasks.update','reviews.read','complaints.read','complaints.update','reports.read'))
+          or (m.role = 'moderator' and required_permission in ('dashboard','professionals.read','professionals.update','inquiries.read','inquiries.update','reviews.read','reviews.update','complaints.read','complaints.update'))
+        )
+    );
+$$;
