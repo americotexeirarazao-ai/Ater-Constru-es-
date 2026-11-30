@@ -198,7 +198,7 @@
       });
     }
     message(dashboardMessage,errors.length ? "Algumas áreas não carregaram: "+errors.join(" | ") : "Dados actualizados com sucesso.");
-    await Promise.all([loadReviews(),loadCustomers(),loadOperations()]);
+    await Promise.all([loadReviews(),loadCustomers(),loadOperations(),loadComplaints(),loadActivity()]);
   }
 
   const detailPanel=document.querySelector("#professional-detail-panel");
@@ -379,6 +379,73 @@
     button.disabled=false;
   });
   document.querySelector("#refresh-operations")?.addEventListener("click",loadOperations);
+
+  async function loadComplaints(){
+    const body=document.querySelector("#complaints-list");if(!body)return;
+    const [items,customers,pros,projects]=await Promise.all([
+      client.from("complaints").select("id,subject,description,status,priority,resolution_notes,created_at,updated_at,customer:customers(full_name,phone),professional:professionals(full_name,code),project:projects(title)").order("created_at",{ascending:false}).limit(300),
+      client.from("customers").select("id,full_name,phone").order("full_name").limit(500),
+      client.from("professionals").select("id,full_name,code").order("full_name").limit(500),
+      client.from("projects").select("id,title").order("created_at",{ascending:false}).limit(300)
+    ]);
+    body.replaceChildren();
+    if(items.error){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=errorText("Ocorrências",items.error);tr.append(td);body.append(tr);return;}
+    const fill=(selector,data,placeholder,label)=>{const el=document.querySelector(selector);if(!el)return;const old=el.value;el.replaceChildren(new Option(placeholder,""));(data||[]).forEach(x=>el.add(new Option(label(x),x.id)));if((data||[]).some(x=>x.id===old))el.value=old;};
+    if(!customers.error)fill("#complaint-customer",customers.data,"Sem cliente associado",x=>x.full_name+" · "+x.phone);
+    if(!pros.error)fill("#complaint-professional",pros.data,"Sem profissional associado",x=>(x.code||"")+" · "+x.full_name);
+    if(!projects.error)fill("#complaint-project",projects.data,"Sem projecto associado",x=>x.title);
+    if(!items.data.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="Ainda não existem ocorrências registadas.";tr.append(td);body.append(tr);return;}
+    const statusLabels={open:"Aberta",investigating:"Em análise",resolved:"Resolvida",closed:"Encerrada"};
+    const priorityLabels={low:"Baixa",normal:"Normal",high:"Alta",urgent:"Urgente"};
+    items.data.forEach(item=>{
+      const tr=document.createElement("tr");
+      const subject=document.createElement("td");const strong=document.createElement("strong");strong.textContent=item.subject;const desc=document.createElement("small");desc.textContent=item.description;subject.append(strong,desc);
+      const priority=document.createElement("td");const psel=document.createElement("select");psel.setAttribute("aria-label","Prioridade de "+item.subject);Object.entries(priorityLabels).forEach(([v,l])=>psel.add(new Option(l,v)));psel.value=item.priority;priority.append(psel);
+      const status=document.createElement("td");const ssel=document.createElement("select");ssel.setAttribute("aria-label","Estado de "+item.subject);Object.entries(statusLabels).forEach(([v,l])=>ssel.add(new Option(l,v)));ssel.value=item.status;status.append(ssel);
+      const links=document.createElement("td");links.textContent=[item.customer?.full_name,item.professional?.full_name,item.project?.title].filter(Boolean).join(" · ")||"Sem associações";
+      const date=document.createElement("td");date.textContent=new Date(item.created_at).toLocaleDateString("pt-PT");
+      const actions=document.createElement("td");const detail=document.createElement("button");detail.type="button";detail.className="ghost";detail.textContent="Detalhes";
+      detail.addEventListener("click",()=>openComplaintDetail(item));
+      const save=document.createElement("button");save.type="button";save.className="ghost";save.textContent="Guardar";
+      save.addEventListener("click",async()=>{save.disabled=true;const {error}=await client.from("complaints").update({status:ssel.value,priority:psel.value}).eq("id",item.id);if(error){message(dashboardMessage,errorText("Actualizar ocorrência",error));save.disabled=false;return;}message(dashboardMessage,"Ocorrência actualizada.");await Promise.all([loadComplaints(),loadActivity()]);});
+      actions.append(detail,save);tr.append(subject,priority,status,links,date,actions);body.append(tr);
+    });
+  }
+  function openComplaintDetail(item){
+    const panel=document.querySelector("#complaint-detail");if(!panel)return;panel.hidden=false;panel.replaceChildren();
+    const title=document.createElement("h3");title.textContent="Ocorrência · "+item.subject;
+    const description=document.createElement("p");description.textContent=item.description;
+    const form=document.createElement("form");form.className="project-form admin-data-form";
+    const label=document.createElement("label");label.className="admin-field full";const span=document.createElement("span");span.textContent="Notas de resolução";const textarea=document.createElement("textarea");textarea.name="resolution_notes";textarea.rows=3;textarea.maxLength=5000;textarea.value=item.resolution_notes||"";label.append(span,textarea);
+    const save=document.createElement("button");save.type="submit";save.className="primary";save.textContent="Guardar notas de resolução";
+    form.append(label,save);form.addEventListener("submit",async event=>{event.preventDefault();save.disabled=true;const {error}=await client.from("complaints").update({resolution_notes:textarea.value.trim()}).eq("id",item.id);if(error)message(dashboardMessage,errorText("Guardar resolução",error));else{message(dashboardMessage,"Notas de resolução guardadas.");await loadComplaints();}save.disabled=false;});
+    const close=document.createElement("button");close.type="button";close.className="ghost";close.textContent="Fechar";close.addEventListener("click",()=>panel.hidden=true);
+    panel.append(title,description,form,close);panel.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  document.querySelector("#complaint-form")?.addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;
+    const record={subject:String(data.get("subject")||"").trim(),description:String(data.get("description")||"").trim(),priority:String(data.get("priority")||"normal"),customer_id:String(data.get("customer_id")||"")||null,professional_id:String(data.get("professional_id")||"")||null,project_id:String(data.get("project_id")||"")||null};
+    const {error}=await client.from("complaints").insert(record);
+    if(error)message(dashboardMessage,errorText("Registar ocorrência",error));else{form.reset();message(dashboardMessage,"Ocorrência registada.");await Promise.all([loadComplaints(),loadActivity()]);}
+    button.disabled=false;
+  });
+  async function loadActivity(){
+    const body=document.querySelector("#activity-list");if(!body)return;
+    const {data,error}=await client.from("ater_admin_activity").select("id,actor_id,action,entity_type,entity_id,details,created_at").order("created_at",{ascending:false}).limit(100);
+    body.replaceChildren();
+    if(error){body.textContent=errorText("Histórico de actividade",error);return;}
+    if(!data.length){body.textContent="Ainda não existem registos automáticos de actividade.";return;}
+    data.forEach(item=>{
+      const row=document.createElement("article");row.className="project-item";
+      const info=document.createElement("div");info.className="project-item-info";
+      const title=document.createElement("strong");title.textContent=({INSERT:"Criação",UPDATE:"Actualização",DELETE:"Eliminação"})[item.action]||item.action;
+      const meta=document.createElement("small");meta.textContent=(item.entity_type==="complaints"?"Ocorrência":item.entity_type==="project_tasks"?"Etapa de obra":item.entity_type)+" · "+new Date(item.created_at).toLocaleString("pt-PT");
+      const details=document.createElement("small");details.textContent=Object.entries(item.details||{}).map(([k,v])=>k+": "+v).join(" · ")||"Sem detalhes adicionais";
+      info.append(title,meta,details);row.append(info);body.append(row);
+    });
+  }
+  document.querySelector("#refresh-complaints")?.addEventListener("click",loadComplaints);
+  document.querySelector("#refresh-activity")?.addEventListener("click",loadActivity);
 
   let customerCache=[];
   async function loadCustomers(){
