@@ -198,6 +198,7 @@
       });
     }
     message(dashboardMessage,errors.length ? "Algumas áreas não carregaram: "+errors.join(" | ") : "Dados actualizados com sucesso.");
+    await loadReviews();
   }
 
   const detailPanel=document.querySelector("#professional-detail-panel");
@@ -297,6 +298,58 @@
     }catch(error){message(dashboardMessage,errorText("Não foi possível guardar o projecto",error));}
     finally{save.disabled=false;}
   });
+
+  async function loadReviews(){
+    const body=document.querySelector("#reviews-list");if(!body)return;
+    const [reviews,pros,inq]=await Promise.all([
+      client.from("reviews").select("id,reviewer_name,rating,comment,status,created_at,professional:professionals(full_name,code)").order("created_at",{ascending:false}).limit(100),
+      client.from("professionals").select("id,full_name,code").in("status",["approved","unavailable"]).order("full_name"),
+      client.from("inquiries").select("id,name,service,created_at").order("created_at",{ascending:false}).limit(100)
+    ]);
+    body.replaceChildren();
+    if(reviews.error){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=errorText("Avaliações",reviews.error);tr.append(td);body.append(tr);}
+    else if(!reviews.data.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="Ainda não existem avaliações.";tr.append(td);body.append(tr);}
+    else reviews.data.forEach(item=>{
+      const tr=document.createElement("tr");
+      const customer=document.createElement("td");customer.textContent=item.reviewer_name||"Cliente";
+      const professional=document.createElement("td");professional.textContent=item.professional?.code+" · "+(item.professional?.full_name||"Profissional");
+      const rating=document.createElement("td");rating.textContent="★".repeat(item.rating)+"☆".repeat(5-item.rating)+(item.comment?" — "+item.comment:"");
+      const date=document.createElement("td");date.textContent=new Date(item.created_at).toLocaleDateString("pt-PT");
+      const status=document.createElement("td");status.textContent=({pending:"Pendente",published:"Publicada",rejected:"Rejeitada",flagged:"Sinalizada"})[item.status]||item.status;
+      const actions=document.createElement("td");
+      if(item.status!=="published"){const approve=document.createElement("button");approve.type="button";approve.className="ghost";approve.textContent="Publicar";approve.addEventListener("click",()=>moderateReview(item.id,"published"));actions.append(approve);}
+      if(item.status!=="rejected"){const reject=document.createElement("button");reject.type="button";reject.className="ghost danger";reject.textContent="Rejeitar";reject.addEventListener("click",()=>moderateReview(item.id,"rejected"));actions.append(reject);}
+      tr.append(customer,professional,rating,date,status,actions);body.append(tr);
+    });
+    const professionalSelect=document.querySelector("#review-professional");
+    if(professionalSelect&&!pros.error){const current=professionalSelect.value;professionalSelect.replaceChildren(new Option("Seleccione um profissional aprovado",""));pros.data.forEach(p=>professionalSelect.add(new Option((p.code||"")+" · "+p.full_name,p.id)));professionalSelect.value=current;}
+    const inquirySelect=document.querySelector("#review-inquiry");
+    if(inquirySelect&&!inq.error){const current=inquirySelect.value;inquirySelect.replaceChildren(new Option("Sem referência",""));inq.data.forEach(x=>inquirySelect.add(new Option(x.name+" · "+x.service+" · "+new Date(x.created_at).toLocaleDateString("pt-PT"),x.id)));inquirySelect.value=current;}
+  }
+  async function moderateReview(id,status){
+    const note=status==="rejected"?(prompt("Motivo interno da rejeição (opcional):")||""):"";
+    const {error}=await client.from("reviews").update({status,moderation_note:note,moderated_at:new Date().toISOString(),moderated_by:(await client.auth.getUser()).data.user?.id||null}).eq("id",id);
+    if(error){message(dashboardMessage,errorText("Não foi possível moderar a avaliação",error));return;}
+    message(dashboardMessage,status==="published"?"Avaliação publicada no directório.":"Avaliação rejeitada.");await loadReviews();
+  }
+  document.querySelector("#review-invite-form")?.addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]'),result=document.querySelector("#review-invite-result");
+    const professionalId=form.elements.professional_id.value,inquiryId=form.elements.inquiry_id.value||null;
+    if(!professionalId){result.textContent="Seleccione um profissional.";return;}
+    button.disabled=true;result.textContent="A gerar convite seguro…";
+    try{
+      const bytes=crypto.getRandomValues(new Uint8Array(32));const token=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+      const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token));
+      const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+      const {error}=await client.rpc("create_review_invite",{p_professional_id:professionalId,p_token_hash:hash,p_inquiry_id:inquiryId});
+      if(error)throw error;
+      const link=location.origin+location.pathname.replace(/admin\/?$/,"")+"avaliar.html?token="+encodeURIComponent(token);
+      result.replaceChildren();const label=document.createElement("span");label.textContent="Convite criado (uso único, válido por 30 dias): ";const anchor=document.createElement("a");anchor.href=link;anchor.textContent="Abrir convite";anchor.target="_blank";anchor.rel="noopener noreferrer";const copy=document.createElement("button");copy.type="button";copy.className="ghost";copy.textContent="Copiar ligação";copy.addEventListener("click",()=>navigator.clipboard.writeText(link).then(()=>{copy.textContent="Copiado";}).catch(()=>{result.append(document.createTextNode(" · Copie a ligação da barra do navegador."));}));result.append(label,anchor,copy);
+    }catch(error){result.textContent=error.message||"Não foi possível gerar o convite.";}
+    finally{button.disabled=false;}
+  });
+  document.querySelector("#refresh-reviews")?.addEventListener("click",loadReviews);
+
   client.auth.getSession().then(({data})=>checkAdmin(data.session));
   client.auth.onAuthStateChange((_event,session)=>checkAdmin(session));
 })();
