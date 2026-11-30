@@ -23,3 +23,6 @@
 button:disabled{opacity:.6;cursor:wait}
 #login-message,#dashboard-message{overflow-wrap:anywhere}
 @media(max-width:650px){.admin-data-form{grid-template-columns:1fr}.admin-field.full{grid-column:auto}.admin-data-form button{width:100%}}
+
+.project-item-info{display:grid;gap:5px;min-width:0}.project-actions{display:flex;gap:7px;flex-shrink:0}.project-item{gap:14px}.project-item small{white-space:normal}.project-item .ghost{padding:8px 11px}.project-actions .danger{color:#a33;border-color:#e4caca}.admin-field small{font-size:11px;color:#758078;font-weight:400}
+@media(max-width:650px){.project-item{align-items:flex-start;flex-direction:column}.project-actions{width:100%}.project-actions button{flex:1}}
