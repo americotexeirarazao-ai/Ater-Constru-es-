@@ -5,7 +5,13 @@ alter table public.professionals
   add column if not exists languages text not null default '',
   add column if not exists certifications text not null default '',
   add column if not exists profile_photo_url text,
-  add column if not exists consent_photo_public boolean not null default false;
+  add column if not exists consent_photo_public boolean not null default false,
+  add column if not exists headline text not null default '',
+  add column if not exists skills text not null default '',
+  add column if not exists work_experience text not null default '',
+  add column if not exists education text not null default '',
+  add column if not exists portfolio_url text,
+  add column if not exists linkedin_url text;
 
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('ater-professional-photos','ater-professional-photos',true,3145728,array['image/jpeg','image/png','image/webp'])
