@@ -80,7 +80,7 @@
       client.from("inquiries").select("id,name,email,phone,service,location,neighborhood,budget_range,message,status,created_at").order("created_at",{ascending:false}).limit(100),
       client.from("projects").select("id,title,location,category,description,image_url,published,created_at").order("created_at",{ascending:false}),
       client.from("inquiries").select("id",{count:"exact",head:true}).eq("status","novo"),
-      client.from("professionals").select("id,code,full_name,phone,email,specialty,zone,years_experience,availability,status,consent_contact_public,profile_photo_url,consent_photo_public,languages,certifications,created_at").order("created_at",{ascending:false}).limit(200),
+      client.from("professionals").select("id,code,full_name,phone,email,specialty,zone,years_experience,availability,status,consent_contact_public,profile_photo_url,consent_photo_public,languages,certifications,headline,skills,work_experience,education,portfolio_url,linkedin_url,work_mode,description,neighborhood,created_at").order("created_at",{ascending:false}).limit(200),
       client.from("ater_admin_members").select("user_id,display_name,role,active,created_at").order("created_at",{ascending:false})
     ]);
     const [inq, projects, fresh, professionals, members] = results;
@@ -151,6 +151,7 @@
         const consent=document.createElement("td");consent.textContent=person.consent_contact_public?"Autorizou publicação":"Não autorizou publicação";consent.className=person.consent_contact_public?"consent-yes":"consent-no";
         const phone=document.createElement("td");phone.textContent=person.consent_contact_public?person.phone:(person.phone+" (privado)");
         const actions=document.createElement("td");
+        const edit=document.createElement("button");edit.type="button";edit.className="ghost";edit.textContent="Editar perfil";edit.addEventListener("click",()=>openProfessionalEditor(person));actions.append(edit);
         const state=document.createElement("strong");state.textContent=labels[person.status]||person.status;actions.append(state);
         const select=document.createElement("select");select.setAttribute("aria-label","Alterar estado de "+person.full_name);
         [["pending","Pendente"],["approved","Aprovar"],["unavailable","Indisponível"],["suspended","Suspender"],["rejected","Rejeitar"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=value===person.status;select.append(option);});
@@ -199,6 +200,24 @@
     message(dashboardMessage,errors.length ? "Algumas áreas não carregaram: "+errors.join(" | ") : "Dados actualizados com sucesso.");
   }
 
+  const professionalForm=document.querySelector("#professional-edit-form");
+  function openProfessionalEditor(person){
+    const f=professionalForm;f.hidden=false;f.elements.id.value=person.id;
+    ["full_name","phone","email","specialty","headline","zone","neighborhood","years_experience","availability","work_mode","description","skills","work_experience","education","languages","portfolio_url","linkedin_url","profile_photo_url"].forEach(k=>{if(f.elements[k])f.elements[k].value=person[k]||"";});
+    f.elements.consent_contact_public.checked=!!person.consent_contact_public;f.elements.consent_photo_public.checked=!!person.consent_photo_public;f.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  document.querySelector("#cancel-professional-edit")?.addEventListener("click",()=>{professionalForm.reset();professionalForm.hidden=true;});
+  professionalForm?.addEventListener("submit",async event=>{
+    event.preventDefault();const f=event.currentTarget,d=new FormData(f),id=String(d.get("id")||"");
+    const record={full_name:String(d.get("full_name")||"").trim(),phone:String(d.get("phone")||"").trim(),email:String(d.get("email")||"").trim()||null,specialty:String(d.get("specialty")||"").trim(),headline:String(d.get("headline")||"").trim(),zone:String(d.get("zone")||"").trim(),neighborhood:String(d.get("neighborhood")||"").trim(),years_experience:String(d.get("years_experience")||""),availability:String(d.get("availability")||""),work_mode:String(d.get("work_mode")||""),description:String(d.get("description")||""),skills:String(d.get("skills")||""),work_experience:String(d.get("work_experience")||""),education:String(d.get("education")||""),languages:String(d.get("languages")||""),portfolio_url:String(d.get("portfolio_url")||"").trim()||null,linkedin_url:String(d.get("linkedin_url")||"").trim()||null};
+    const file=d.get("profile_photo_file");
+    try{
+      if(file&&file.size){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>3*1024*1024)throw new Error("Use JPG, PNG ou WEBP até 3 MB.");const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp"})[file.type];const path=crypto.randomUUID()+"."+ext;const up=await client.storage.from("ater-professional-photos").upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;record.profile_photo_url=client.storage.from("ater-professional-photos").getPublicUrl(path).data.publicUrl;}
+      else {const photoUrl=String(d.get("profile_photo_url")||"").trim();if(photoUrl){if(!/^https:\/\//i.test(photoUrl))throw new Error("Use um URL HTTPS para a fotografia.");record.profile_photo_url=photoUrl;}}
+      const {error}=await client.from("professionals").update(record).eq("id",id);if(error)throw error;
+      f.hidden=true;f.reset();message(dashboardMessage,"Perfil actualizado. As autorizações públicas originais foram preservadas.");await loadDashboard();
+    }catch(error){message(dashboardMessage,errorText("Não foi possível actualizar o perfil",error));}
+  });
   document.querySelector("#login-form").addEventListener("submit",async event=>{
     event.preventDefault(); message(loginMessage,"A validar acesso…");
     const {data,error}=await client.auth.signInWithPassword({email:document.querySelector("#email").value,password:document.querySelector("#password").value});
