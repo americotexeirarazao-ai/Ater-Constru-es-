@@ -37,7 +37,8 @@
     await loadDashboard();
   }
 
-  let inquiryCache=[];\n  let canManageTeam=false;
+  let inquiryCache=[];
+  let canManageTeam=false;
   function renderInquiryRows(){
     const body=document.querySelector("#inquiries-list");
     if(!body)return;
@@ -178,7 +179,8 @@
           if(error){message(dashboardMessage,errorText("Não foi possível alterar o acesso",error));button.disabled=false;return;}
           await loadDashboard();
         });
-        if(canManageTeam) action.append(button); else action.textContent="Gestão reservada ao administrador principal";\n        tr.append(name,id,role,status,action);teamList.append(tr);
+        if(canManageTeam) action.append(button); else action.textContent="Gestão reservada ao administrador principal";
+        tr.append(name,id,role,status,action);teamList.append(tr);
       });
     }
     message(dashboardMessage,errors.length ? "Algumas áreas não carregaram: "+errors.join(" | ") : "Dados actualizados com sucesso.");
