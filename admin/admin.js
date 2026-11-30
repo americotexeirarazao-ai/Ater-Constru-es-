@@ -350,7 +350,7 @@
       const due=document.createElement("td");due.textContent=task.due_date?new Date(task.due_date+"T00:00:00").toLocaleDateString("pt-PT"):"—";
       const status=document.createElement("td");const select=document.createElement("select");select.setAttribute("aria-label","Estado da tarefa "+task.title);
       [["todo","Por iniciar"],["in_progress","Em execução"],["blocked","Bloqueada"],["done","Concluída"],["cancelled","Cancelada"]].forEach(([v,l])=>select.add(new Option(l,v)));select.value=task.status;status.append(select);
-      const action=document.createElement("td");const save=document.createElement("button");save.type="button";save.className="ghost";save.textContent="Guardar estado";save.addEventListener("click",async()=>{save.disabled=true;const {error}=await client.from("project_tasks").update({status:select.value}).eq("id",task.id);if(error){message(dashboardMessage,errorText("Actualizar tarefa",error));save.disabled=false;return;}message(dashboardMessage,"Estado da etapa actualizado.");save.disabled=false;});action.append(save);
+      const action=document.createElement("td");const save=document.createElement("button");save.type="button";save.className="ghost";save.textContent="Guardar estado";save.addEventListener("click",async()=>{save.disabled=true;const {error}=await client.from("project_tasks").update({status:select.value}).eq("id",task.id);if(error){message(dashboardMessage,errorText("Actualizar tarefa",error));save.disabled=false;return;}message(dashboardMessage,"Estado da etapa actualizado.");save.disabled=false;await Promise.all([loadOperations(),loadProjectReport()]);});action.append(save);
       tr.append(title,team,priority,due,status,action);tasksBody.append(tr);
     });
     if(members.error)message(dashboardMessage,errorText("Membros das equipas",members.error));
@@ -375,7 +375,7 @@
     event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;
     const record={project_id:String(data.get("project_id")||""),title:String(data.get("title")||"").trim(),description:String(data.get("description")||"").trim(),assigned_team_id:String(data.get("assigned_team_id")||"")||null,priority:String(data.get("priority")||"normal"),due_date:String(data.get("due_date")||"")||null};
     const {error}=await client.from("project_tasks").insert(record);
-    if(error)message(dashboardMessage,errorText("Registar etapa",error));else{form.reset();message(dashboardMessage,"Etapa registada.");await loadOperations();}
+    if(error)message(dashboardMessage,errorText("Registar etapa",error));else{form.reset();message(dashboardMessage,"Etapa registada.");await Promise.all([loadOperations(),loadProjectReport()]);}
     button.disabled=false;
   });
   document.querySelector("#refresh-operations")?.addEventListener("click",loadOperations);
@@ -411,7 +411,8 @@
     const actual=actualKnown.reduce((sum,x)=>sum+(Number(x.actual_total)||0),0);
     const projectComplaints=(complaints.data||[]).filter(x=>x.project_id===project.id);
     const openComplaints=projectComplaints.filter(x=>!["resolved","closed"].includes(x.status));
-    const overdue=activeTasks.filter(x=>x.due_date&&x.due_date<new Date().toISOString().slice(0,10)&&!["done","cancelled"].includes(x.status));
+    const localNow=new Date();const today=[localNow.getFullYear(),String(localNow.getMonth()+1).padStart(2,"0"),String(localNow.getDate()).padStart(2,"0")].join("-");
+    const overdue=activeTasks.filter(x=>x.due_date&&x.due_date<today&&!["done","cancelled"].includes(x.status));
     content.replaceChildren();
     const heading=document.createElement("div");heading.className="report-project-heading";
     const name=document.createElement("h3");name.textContent=project.title;
