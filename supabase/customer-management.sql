@@ -21,11 +21,14 @@ drop policy if exists "ATER read customer interactions" on public.customer_inter
 create policy "ATER read customer interactions" on public.customer_interactions
 for select to authenticated using (public.has_ater_permission('customers.read'));
 drop policy if exists "ATER insert customer interactions" on public.customer_interactions;
+drop policy if exists "ATER insert customer interactions" on public.customer_interactions;
 create policy "ATER insert customer interactions" on public.customer_interactions
 for insert to authenticated with check (public.has_ater_permission('customers.write'));
 drop policy if exists "ATER update customer interactions" on public.customer_interactions;
+drop policy if exists "ATER update customer interactions" on public.customer_interactions;
 create policy "ATER update customer interactions" on public.customer_interactions
 for update to authenticated using (public.has_ater_permission('customers.write')) with check (public.has_ater_permission('customers.write'));
+drop policy if exists "ATER delete customer interactions" on public.customer_interactions;
 drop policy if exists "ATER delete customer interactions" on public.customer_interactions;
 create policy "ATER delete customer interactions" on public.customer_interactions
 for delete to authenticated using (public.has_ater_permission('customers.write'));
@@ -36,10 +39,13 @@ drop policy if exists "ATER read customers" on public.customers;
 create policy "ATER read customers" on public.customers
 for select to authenticated using (public.has_ater_permission('customers.read'));
 drop policy if exists "ATER write customers" on public.customers;
+drop policy if exists "ATER insert customers" on public.customers;
 create policy "ATER insert customers" on public.customers
 for insert to authenticated with check (public.has_ater_permission('customers.write'));
+drop policy if exists "ATER update customers" on public.customers;
 create policy "ATER update customers" on public.customers
 for update to authenticated using (public.has_ater_permission('customers.write')) with check (public.has_ater_permission('customers.write'));
+drop policy if exists "ATER delete customers" on public.customers;
 create policy "ATER delete customers" on public.customers
 for delete to authenticated using (public.has_ater_permission('customers.write'));
 
