@@ -43,9 +43,10 @@
     if(!list)return;
     const query=(document.querySelector("#professional-search-admin")?.value||"").trim().toLocaleLowerCase("pt");
     const status=document.querySelector("#professional-status-filter")?.value||"all";
+    const availability=document.querySelector("#professional-availability-filter")?.value||"all";
     [...list.querySelectorAll("tr")].forEach(row=>{
       const hasPerson=!!row.dataset.status;
-      row.hidden=hasPerson&&(!row.textContent.toLocaleLowerCase("pt").includes(query)||(status!=="all"&&row.dataset.status!==status));
+      row.hidden=hasPerson&&(!row.textContent.toLocaleLowerCase("pt").includes(query)||(status!=="all"&&row.dataset.status!==status)||(availability!=="all"&&row.dataset.availability!==availability));
     });
   }
   let inquiryCache=[];
@@ -143,6 +144,7 @@
       professionals.data.forEach(person=>{
         const tr=document.createElement("tr");
         tr.dataset.status=person.status||"pending";
+        tr.dataset.availability=person.availability||"";
         const identity=document.createElement("td");identity.textContent=(person.code||"Sem código")+" · "+person.full_name+(person.profile_photo_url&&person.consent_photo_public?" · Fotografia autorizada":"");
         const specialty=document.createElement("td");specialty.textContent=person.specialty;
         const zone=document.createElement("td");zone.textContent=person.zone;
@@ -251,6 +253,7 @@
   document.querySelector("#inquiry-status-filter")?.addEventListener("change",renderInquiryRows);
   document.querySelector("#professional-search-admin")?.addEventListener("input",applyProfessionalFilters);
   document.querySelector("#professional-status-filter")?.addEventListener("change",applyProfessionalFilters);
+  document.querySelector("#professional-availability-filter")?.addEventListener("change",applyProfessionalFilters);
   document.querySelector("#team-member-form")?.addEventListener("submit",async event=>{
     event.preventDefault();
     const form=event.currentTarget;const data=new FormData(form);
