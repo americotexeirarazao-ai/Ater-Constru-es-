@@ -27,3 +27,20 @@ button:disabled{opacity:.6;cursor:wait}
 .project-item-info{display:grid;gap:5px;min-width:0}.project-actions{display:flex;gap:7px;flex-shrink:0}.project-item{gap:14px}.project-item small{white-space:normal}.project-item .ghost{padding:8px 11px}.project-actions .danger{color:#a33;border-color:#e4caca}.admin-field small{font-size:11px;color:#758078;font-weight:400}
 @media(max-width:650px){.project-item{align-items:flex-start;flex-direction:column}.project-actions{width:100%}.project-actions button{flex:1}}
 \n.inquiry-tools{display:grid;grid-template-columns:minmax(220px,1fr) 220px;gap:10px;margin:16px 0}.inquiry-tools input,.inquiry-tools select{min-width:0}.inquiry-actions{display:grid;gap:7px;min-width:145px}.inquiry-actions .ghost{padding:8px 10px}.inquiry-actions select{padding:8px;font-size:11px}.panel .table-wrap td{vertical-align:middle}@media(max-width:650px){.inquiry-tools{grid-template-columns:1fr}.inquiry-actions{min-width:130px}}\n
+
+/* Ficha individual e histórico do profissional */
+.professional-detail-panel{margin:18px 0;padding:20px;border:1px solid var(--line);background:#f8faf5;scroll-margin-top:80px}
+.professional-detail-panel h3{margin:0 0 14px;font-size:19px}
+.professional-detail-panel h4{margin:22px 0 10px;font-size:14px}
+.admin-profile-photo{width:92px;height:92px;object-fit:cover;border-radius:50%;border:2px solid var(--line);margin-bottom:14px}
+.admin-profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-profile-details>div{padding:11px;background:#fff;border:1px solid var(--line);min-width:0}
+.admin-profile-details strong,.admin-profile-details span{display:block;overflow-wrap:anywhere;white-space:pre-wrap}
+.admin-profile-details strong{font-size:10px;color:var(--muted);margin-bottom:5px}
+.admin-profile-details span{font-size:12px;line-height:1.5}
+.admin-profile-history{display:grid;gap:8px;margin-bottom:15px}
+.admin-profile-history article{background:#fff;border:1px solid var(--line);padding:12px}
+.admin-profile-history strong,.admin-profile-history small{display:block}
+.admin-profile-history small{color:var(--muted);font-size:10px;margin-top:4px}
+.admin-profile-history p{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:650px){.admin-profile-details{grid-template-columns:1fr}}
