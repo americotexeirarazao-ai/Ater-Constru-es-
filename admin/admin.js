@@ -198,7 +198,7 @@
       });
     }
     message(dashboardMessage,errors.length ? "Algumas áreas não carregaram: "+errors.join(" | ") : "Dados actualizados com sucesso.");
-    await loadReviews();
+    await Promise.all([loadReviews(),loadCustomers()]);
   }
 
   const detailPanel=document.querySelector("#professional-detail-panel");
@@ -299,6 +299,69 @@
     finally{save.disabled=false;}
   });
 
+
+  let customerCache=[];
+  async function loadCustomers(){
+    const body=document.querySelector("#customers-list");if(!body)return;
+    const [customers,inquiries]=await Promise.all([
+      client.from("customers").select("id,full_name,phone,email,location,notes,created_at,updated_at").order("created_at",{ascending:false}).limit(500),
+      client.from("inquiries").select("id,customer_id,name,phone,service,location,status,created_at").order("created_at",{ascending:false}).limit(1000)
+    ]);
+    body.replaceChildren();
+    if(customers.error){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=errorText("Clientes",customers.error);tr.append(td);body.append(tr);return;}
+    customerCache=customers.data||[];
+    const countByCustomer=new Map();
+    (inquiries.data||[]).forEach(q=>{if(q.customer_id)countByCustomer.set(q.customer_id,(countByCustomer.get(q.customer_id)||0)+1);});
+    const query=(document.querySelector("#customer-search")?.value||"").trim().toLocaleLowerCase("pt");
+    const rows=customerCache.filter(c=>[c.full_name,c.phone,c.email,c.location].filter(Boolean).join(" ").toLocaleLowerCase("pt").includes(query));
+    if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=customerCache.length?"Nenhum cliente corresponde à pesquisa.":"Ainda não existem clientes registados.";tr.append(td);body.append(tr);return;}
+    rows.forEach(c=>{
+      const tr=document.createElement("tr");
+      const name=document.createElement("td");name.textContent=c.full_name;
+      const contact=document.createElement("td");contact.textContent=[c.phone,c.email].filter(Boolean).join(" · ");
+      const location=document.createElement("td");location.textContent=c.location||"—";
+      const count=document.createElement("td");count.textContent=String(countByCustomer.get(c.id)||0);
+      const date=document.createElement("td");date.textContent=new Date(c.created_at).toLocaleDateString("pt-PT");
+      const actions=document.createElement("td");
+      const edit=document.createElement("button");edit.type="button";edit.className="ghost";edit.textContent="Editar";edit.addEventListener("click",()=>{const form=document.querySelector("#customer-form");form.elements.id.value=c.id;["full_name","phone","email","location","notes"].forEach(k=>form.elements[k].value=c[k]||"");form.scrollIntoView({behavior:"smooth",block:"center"});});
+      const history=document.createElement("button");history.type="button";history.className="ghost";history.textContent="Histórico";history.addEventListener("click",()=>openCustomerHistory(c));
+      const add=document.createElement("button");add.type="button";add.className="ghost";add.textContent="Registar contacto";add.addEventListener("click",async()=>{const note=prompt("Registe o contacto realizado (ex.: chamada, WhatsApp, reunião):");if(!note||note.trim().length<2)return;const {data:user}=await client.auth.getUser();const {error}=await client.from("customer_interactions").insert({customer_id:c.id,interaction_type:"note",summary:note.trim(),created_by:user.user?.id||null});if(error){message(dashboardMessage,errorText("Não foi possível guardar o contacto",error));return;}message(dashboardMessage,"Contacto registado no histórico.");openCustomerHistory(c);});
+      actions.append(edit,history,add);tr.append(name,contact,location,count,date,actions);body.append(tr);
+    });
+  }
+  async function openCustomerHistory(customer){
+    const panel=document.querySelector("#customer-history-panel");if(!panel)return;
+    panel.hidden=false;panel.replaceChildren();
+    const title=document.createElement("h3");title.textContent="Histórico · "+customer.full_name;panel.append(title);
+    const summary=document.createElement("p");summary.textContent=[customer.phone,customer.email,customer.location].filter(Boolean).join(" · ");panel.append(summary);
+    if(customer.notes){const notes=document.createElement("p");notes.textContent="Notas internas: "+customer.notes;panel.append(notes);}
+    const [interactions,inquiries]=await Promise.all([
+      client.from("customer_interactions").select("interaction_type,summary,follow_up_at,created_at").eq("customer_id",customer.id).order("created_at",{ascending:false}).limit(100),
+      client.from("inquiries").select("name,service,location,status,created_at").eq("customer_id",customer.id).order("created_at",{ascending:false}).limit(100)
+    ]);
+    const h=document.createElement("h4");h.textContent="Contactos registados";panel.append(h);
+    if(interactions.error){const p=document.createElement("p");p.textContent=errorText("Histórico",interactions.error);panel.append(p);}
+    else if(!interactions.data.length){const p=document.createElement("p");p.textContent="Ainda não existem contactos registados.";panel.append(p);}
+    else interactions.data.forEach(item=>{const row=document.createElement("article");const strong=document.createElement("strong");strong.textContent=({call:"Chamada",whatsapp:"WhatsApp",meeting:"Reunião",email:"Email",note:"Nota",follow_up:"Seguimento"})[item.interaction_type]||"Contacto";const date=document.createElement("small");date.textContent=new Date(item.created_at).toLocaleString("pt-PT");const desc=document.createElement("p");desc.textContent=item.summary;row.append(strong,date,desc);panel.append(row);});
+    const ih=document.createElement("h4");ih.textContent="Pedidos associados";panel.append(ih);
+    if(!inquiries.error&&inquiries.data.length)inquiries.data.forEach(q=>{const row=document.createElement("p");row.textContent=q.service+" · "+(q.location||"Sem localização")+" · "+q.status+" · "+new Date(q.created_at).toLocaleDateString("pt-PT");panel.append(row);});
+    const close=document.createElement("button");close.type="button";close.className="ghost";close.textContent="Fechar histórico";close.addEventListener("click",()=>panel.hidden=true);panel.append(close);
+    panel.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  const customerForm=document.querySelector("#customer-form");
+  customerForm?.addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,d=new FormData(form),id=String(d.get("id")||"");
+    const record={full_name:String(d.get("full_name")||"").trim(),phone:String(d.get("phone")||"").trim(),email:String(d.get("email")||"").trim()||null,location:String(d.get("location")||"").trim(),notes:String(d.get("notes")||"").trim(),source:"admin"};
+    const result=id?await client.from("customers").update(record).eq("id",id).select("id").single():await client.from("customers").insert(record).select("id").single();
+    if(result.error){message(dashboardMessage,errorText("Não foi possível guardar cliente",result.error));return;}
+    const customerId=result.data.id;
+    const {error:linkError}=await client.from("inquiries").update({customer_id:customerId}).eq("phone",record.phone).is("customer_id",null);
+    form.reset();message(dashboardMessage,linkError?"Cliente guardado; alguns pedidos não puderam ser associados automaticamente.":"Cliente guardado e pedidos com o mesmo telefone associados.");await loadCustomers();
+  });
+  document.querySelector("#cancel-customer-edit")?.addEventListener("click",()=>customerForm?.reset());
+  document.querySelector("#refresh-customers")?.addEventListener("click",loadCustomers);
+  document.querySelector("#customer-search")?.addEventListener("input",loadCustomers);
+
   async function loadReviews(){
     const body=document.querySelector("#reviews-list");if(!body)return;
     const [reviews,pros,inq]=await Promise.all([
@@ -349,6 +412,7 @@
     finally{button.disabled=false;}
   });
   document.querySelector("#refresh-reviews")?.addEventListener("click",loadReviews);
+  document.querySelector("#refresh-customers")?.addEventListener("click",loadCustomers);
 
   client.auth.getSession().then(({data})=>checkAdmin(data.session));
   client.auth.onAuthStateChange((_event,session)=>checkAdmin(session));
