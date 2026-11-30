@@ -169,6 +169,7 @@ if(publicProjects&&db){
     if(error){console.warn("Portefólio ATER:",error);return;}
     if(!data||!data.length){publicProjects.hidden=true;return;}
     publicProjects.replaceChildren();publicProjects.hidden=false;
+    if(data.some(project=>project.title==="Revestimento e acabamento de casa de banho"))document.querySelector(".featured-project")?.setAttribute("hidden","");
     data.forEach(project=>{
       const card=document.createElement("article");card.className="public-project-card";
       const media=document.createElement("div");media.className="public-project-media";
