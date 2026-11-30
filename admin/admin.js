@@ -43,7 +43,7 @@
       client.from("inquiries").select("id,name,email,phone,service,location,neighborhood,budget_range,message,status,created_at").order("created_at",{ascending:false}).limit(100),
       client.from("projects").select("id,title,location,category,description,image_url,published,created_at").order("created_at",{ascending:false}),
       client.from("inquiries").select("id",{count:"exact",head:true}).eq("status","novo"),
-      client.from("professionals").select("id,code,full_name,phone,specialty,zone,years_experience,availability,status,consent_contact_public,created_at").order("created_at",{ascending:false}).limit(200),
+      client.from("professionals").select("id,code,full_name,phone,email,specialty,zone,years_experience,availability,status,consent_contact_public,profile_photo_url,consent_photo_public,languages,certifications,created_at").order("created_at",{ascending:false}).limit(200),
       client.from("ater_admin_members").select("user_id,display_name,role,active,created_at").order("created_at",{ascending:false})
     ]);
     const [inq, projects, fresh, professionals, members] = results;
@@ -113,7 +113,7 @@
       const labels={pending:"Pendente",approved:"Aprovado",unavailable:"Indisponível",suspended:"Suspenso",rejected:"Rejeitado"};
       professionals.data.forEach(person=>{
         const tr=document.createElement("tr");
-        const identity=document.createElement("td");identity.textContent=(person.code||"Sem código")+" · "+person.full_name;
+        const identity=document.createElement("td");identity.textContent=(person.code||"Sem código")+" · "+person.full_name+(person.profile_photo_url&&person.consent_photo_public?" · Fotografia autorizada":"");
         const specialty=document.createElement("td");specialty.textContent=person.specialty;
         const zone=document.createElement("td");zone.textContent=person.zone;
         const experience=document.createElement("td");experience.textContent=person.years_experience;
