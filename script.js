@@ -149,7 +149,7 @@ if (publicProfessionalsList) {
     db.from("public_professionals")
       .select("id,code,full_name,phone,specialty,description,zone,neighborhood,years_experience,availability,work_mode,created_at,profile_photo_url,headline,skills,work_experience,education,languages,certifications,portfolio_url,linkedin_url")
       .order("created_at", { ascending: false })
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         publicProfessionalsList.replaceChildren();
         if (error) {
           publicProfessionalsList.textContent = "Não foi possível carregar os profissionais neste momento.";
@@ -167,6 +167,8 @@ if (publicProfessionalsList) {
           node.textContent = value;
           parent.append(node);
         };
+        const {data: ratings}=await db.from("public_professional_ratings").select("professional_id,review_count,average_rating").in("professional_id",data.map(person=>person.id));
+        const ratingByProfessional=new Map((ratings||[]).map(item=>[item.professional_id,item]));
         data.forEach(person => {
           const card = document.createElement("article");
           card.className = "professional-public-card";
@@ -189,6 +191,8 @@ if (publicProfessionalsList) {
           if (person.headline) addText(card, "p", "professional-specialty", person.specialty);
           addText(card, "p", "", [person.zone, person.neighborhood, person.years_experience, person.availability].filter(Boolean).join(" · "));
           addText(card, "p", "", person.description || "Profissional inscrito na rede ATER.");
+          const reputation=ratingByProfessional.get(person.id);
+          if(reputation) addText(card, "p", "professional-card-rating", "★ "+reputation.average_rating+"/5 · "+reputation.review_count+" avaliação(ões) verificadas");
           addText(card, "h4", "professional-card-section", "Competências");
           addText(card, "p", "", person.skills);
           addText(card, "h4", "professional-card-section", "Experiência profissional");
