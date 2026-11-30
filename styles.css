@@ -339,3 +339,16 @@ body{background:#07170f;color:#f5f7f1}
  .project-detail-list b{text-align:left}
  .portfolio-next{align-items:flex-start}
 }
+
+/* Galeria dinâmica de projectos publicados no painel ATER */
+.public-projects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
+.public-project-card{overflow:hidden;border:1px solid rgba(208,237,50,.18);border-radius:16px;background:#102619}
+.public-project-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:180px;gap:3px;background:#07170f}
+.public-project-media img{width:100%;height:100%;object-fit:cover}
+.public-project-media img:first-child:nth-last-child(1){grid-column:span 2}
+.public-project-media img:first-child:nth-last-child(n+3){grid-row:span 2}
+.public-project-body{padding:20px}
+.public-project-body h3{font:800 22px/1.2 Manrope,sans-serif;color:#f5f7f1;margin:8px 0}
+.public-project-body>p:not(.project-kicker){font-size:13px;line-height:1.7;color:#b9c6b8}
+.public-project-body small{color:var(--green);font-size:11px}
+@media(max-width:640px){.public-projects-grid{grid-template-columns:1fr}.public-project-media{grid-auto-rows:145px}}
