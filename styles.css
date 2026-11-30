@@ -86,3 +86,125 @@
 .contact-form .form-hint{font-size:11px;line-height:1.7;padding:11px 13px;background:rgba(255,255,255,.45);border-left:3px solid #91a64b}
 .contact-form button:disabled{opacity:.65;cursor:wait;transform:none}
 @media(max-width:640px){.form-field-grid{grid-template-columns:1fr;gap:8px}.contact-form{gap:9px}}
+
+
+/* ATER — identidade visual renovada da página inicial */
+:root{--ink:#07170f;--green:#d0ed32;--paper:#0b1b12;--muted:#aab7aa;--line:rgba(222,239,218,.18);--dark:#06130c}
+html{background:#07170f}
+body{background:#07170f;color:#f5f7f1}
+.site-header{background:rgba(5,19,12,.76);border-bottom-color:rgba(255,255,255,.12)}
+.brand-mark{width:48px;height:48px;border:2px solid var(--green);font-size:27px}
+.brand-name{font-size:17px;letter-spacing:2px}
+.brand-name b{font-size:9px;letter-spacing:3px}
+.main-nav{gap:clamp(14px,2.4vw,32px)}
+.nav-cta,.button-primary{background:var(--green);border-color:var(--green);color:#101a0d;border-radius:999px}
+.nav-cta{padding:14px 20px}
+.nav-cta:hover,.button-primary:hover{background:#e0f77a;border-color:#e0f77a}
+.hero{min-height:790px;align-items:flex-start;background:#06150c}
+.hero:after{display:none}
+.hero-grid{z-index:0;opacity:.35}
+.hero-photo{position:absolute;inset:0 0 0 auto;width:72%;background-image:url("https://images.pexels.com/photos/40496814/pexels-photo-40496814/free-photo-of-residential-house-under-construction-with-scaffolding.jpeg?auto=compress&cs=tinysrgb&w=1800");background-size:cover;background-position:center 43%;filter:saturate(.88)}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,#06150c 0%,rgba(6,21,12,.98) 24%,rgba(6,21,12,.78) 43%,rgba(6,21,12,.12) 76%),linear-gradient(0deg,#06150c 0%,transparent 34%)}
+.hero-content{z-index:1;padding-top:165px;padding-bottom:190px}
+.hero .eyebrow{font-size:11px;letter-spacing:2.4px}
+.hero h1{max-width:680px;font-size:clamp(54px,7vw,88px);line-height:.99;letter-spacing:-3.8px;margin-bottom:26px}
+.hero h1 em{color:var(--green)}
+.hero-copy{max-width:510px;color:#d0d8cf;font-size:16px;line-height:1.75}
+.hero-actions{gap:28px;margin-top:30px}
+.button{padding:17px 23px;font-size:13px}
+.text-link{font-size:13px}
+.hero-note{margin-top:54px;color:#c0cbbf}
+.hero-side-label{z-index:1;right:26px;bottom:150px;color:#e3e9de;font-size:9px}
+.hero-trust{position:absolute;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,1fr);background:rgba(5,25,13,.88);border:1px solid rgba(208,237,50,.38);border-radius:22px;padding:17px 22px;backdrop-filter:blur(14px)}
+.hero-trust>div{display:flex;align-items:center;gap:14px;padding:5px 18px;border-right:1px solid rgba(255,255,255,.24)}
+.hero-trust>div:first-child{padding-left:4px}
+.hero-trust>div:last-child{border:0}
+.trust-icon{font-size:30px;color:var(--green);line-height:1}
+.hero-trust p{margin:0;color:#f2f5ee;font-size:12px;line-height:1.45}
+.section-pad{padding:96px 0}
+.intro,.projects,.professionals-directory,.faq{background:#0b1d12;color:#f5f7f1}
+.intro h2,.section-heading h2,.about h2,.process h2,.contact h2,.faq h2{color:#f5f7f1}
+.intro h2 em,.section-heading h2 em,.projects h2 em,.faq h2 em{color:var(--green)}
+.intro-copy,.section-heading>p,.about-copy>p:not(.eyebrow),.faq-intro,.faq-list details p{color:#b4c0b4}
+.dark-eyebrow{color:var(--green)}
+.dark-eyebrow:before{background:var(--green)}
+.services,.process{background:#06150c}
+.section-heading>p{color:#b4c0b4}
+.service-grid{border-color:rgba(255,255,255,.18);gap:14px;border:0}
+.service-card,.service-card:last-child{background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(208,237,50,.22);border-radius:17px;padding:25px;min-height:250px;margin:0}
+.service-card:hover{border-color:var(--green);background:rgba(208,237,50,.08)}
+.service-number,.service-icon,.service-arrow{color:var(--green)}
+.service-card p,.step p{color:#b4c0b4}
+.about{background:#0b1d12;color:#f5f7f1}
+.visual-frame{background:linear-gradient(135deg,#203b22,#0b1b12);border-color:rgba(208,237,50,.35)}
+.visual-stamp{color:var(--green)}
+.visual-caption,.visual-index{color:#b4c0b4}
+.projects{background:#0a1a10}
+.project-meta{border-color:rgba(255,255,255,.18)}
+.project-meta h3{color:#f5f7f1}
+.project-meta p,.portfolio-note{color:#b4c0b4}
+.project-filters .filter-chip{background:transparent;border-color:rgba(255,255,255,.25);color:#e8eee5}
+.project-filters .filter-chip:hover,.project-filters .filter-chip.is-active{background:var(--green);border-color:var(--green);color:#101a0d}
+.project-image{border-radius:12px}
+.professionals-directory{background:#0b1d12}
+.professional-public-card{background:#12271a;border-color:rgba(208,237,50,.2);border-radius:14px;color:#f5f7f1}
+.professional-public-card h3{color:#f5f7f1}
+.professional-public-card p{color:#b4c0b4}
+.professional-public-card .professional-specialty{color:var(--green)}
+.directory-status{color:#b4c0b4}
+.faq{background:#0a1a10}
+.faq-list{border-color:rgba(255,255,255,.18)}
+.faq-list details{border-color:rgba(255,255,255,.18)}
+.faq-list summary{color:#f5f7f1}
+.faq-list summary span{color:var(--green)}
+.contact{background:#102619;color:#f5f7f1}
+.contact h2 em{color:var(--green)}
+.contact-copy{color:#b9c6b8}
+.contact-form{background:rgba(4,17,9,.48);border:1px solid rgba(208,237,50,.22);border-radius:18px;color:#f5f7f1}
+.form-intro strong,.contact-form label{color:#f5f7f1}
+.form-intro span,.field-help{color:#b4c0b4}
+.contact-form input,.contact-form select,.contact-form textarea{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2);color:#f5f7f1}
+.contact-form input::placeholder,.contact-form textarea::placeholder{color:#a6b3a7}
+.contact-form select option{background:#102619;color:#fff}
+.contact-form .form-hint{background:rgba(208,237,50,.08);border-left-color:var(--green);color:#d2ddd0}
+.contact-form .form-consent{color:#e0e9dd}
+.site-footer{background:#040f08;border-top:1px solid rgba(208,237,50,.22)}
+.footer-top>p{color:#c1cdbf}
+.footer-bottom{border-color:rgba(255,255,255,.14)}
+.back-top{color:var(--green)}
+@media(max-width:850px){
+  .hero{min-height:760px}
+  .hero-photo{width:82%;opacity:.85}
+  .hero-shade{background:linear-gradient(90deg,#06150c 0%,rgba(6,21,12,.92) 36%,rgba(6,21,12,.35) 100%),linear-gradient(0deg,#06150c 0%,transparent 45%)}
+  .hero-trust{grid-template-columns:repeat(2,1fr);gap:8px}
+  .hero-trust>div:nth-child(2){border-right:0}
+  .hero-trust>div:nth-child(3),.hero-trust>div:nth-child(4){border-top:1px solid rgba(255,255,255,.16);padding-top:12px}
+}
+@media(max-width:640px){
+  .site-header{background:rgba(5,19,12,.92)}
+  .brand-mark{width:42px;height:42px;font-size:23px}
+  .brand-name{font-size:14px}
+  .brand-name b{font-size:8px;letter-spacing:2px}
+  .hero{min-height:850px;align-items:flex-start}
+  .hero-photo{width:100%;height:100%;background-position:58% center;opacity:.7}
+  .hero-shade{background:linear-gradient(90deg,rgba(6,21,12,.97),rgba(6,21,12,.7)),linear-gradient(0deg,#06150c 0%,transparent 62%)}
+  .hero-content{padding-top:128px;padding-bottom:265px}
+  .hero h1{font-size:clamp(47px,12vw,62px);letter-spacing:-2.7px;line-height:1.02}
+  .hero-copy{font-size:14px;max-width:390px}
+  .hero-actions{gap:17px}
+  .hero-note{margin-top:32px}
+  .hero-side-label{display:none}
+  .hero-trust{bottom:15px;padding:12px 10px;border-radius:15px;gap:0}
+  .hero-trust>div{padding:10px 8px;gap:8px}
+  .hero-trust>div:first-child{padding-left:8px}
+  .trust-icon{font-size:23px}
+  .hero-trust p{font-size:10px}
+  .section-pad{padding:70px 0}
+  .service-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .service-card,.service-card:last-child{min-height:230px;padding:17px 14px}
+  .service-card h3{font-size:16px}
+  .service-card p{font-size:11px}
+  .faq-grid{grid-template-columns:1fr}
+  .contact-form{padding:20px 15px}
+}
+@media(prefers-reduced-motion:reduce){.hero-photo{transition:none}}
