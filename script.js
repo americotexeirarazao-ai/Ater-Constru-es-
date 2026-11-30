@@ -147,7 +147,7 @@ if (publicProfessionalsList) {
     publicProfessionalsList.textContent = "O directório estará disponível assim que a ligação estiver configurada.";
   } else {
     db.from("public_professionals")
-      .select("id,code,full_name,phone,specialty,description,zone,neighborhood,years_experience,availability,work_mode,created_at")
+      .select("id,code,full_name,phone,specialty,description,zone,neighborhood,years_experience,availability,work_mode,created_at,profile_photo_url,headline,skills,work_experience,education,languages,certifications,portfolio_url,linkedin_url")
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
         publicProfessionalsList.replaceChildren();
@@ -160,25 +160,61 @@ if (publicProfessionalsList) {
           publicProfessionalsList.textContent = "Ainda não existem profissionais aprovados com autorização de divulgação pública.";
           return;
         }
+        const addText = (parent, tag, className, value) => {
+          if (!value) return;
+          const node = document.createElement(tag);
+          if (className) node.className = className;
+          node.textContent = value;
+          parent.append(node);
+        };
         data.forEach(person => {
           const card = document.createElement("article");
           card.className = "professional-public-card";
-          const title = document.createElement("h3");
-          title.textContent = person.full_name;
-          const specialty = document.createElement("p");
-          specialty.className = "professional-specialty";
-          specialty.textContent = person.specialty;
-          const details = document.createElement("p");
-          details.textContent = [person.zone, person.neighborhood, person.years_experience, person.availability].filter(Boolean).join(" · ");
-          const description = document.createElement("p");
-          description.textContent = person.description || "Profissional inscrito na rede ATER.";
+          const identity = document.createElement("div");
+          identity.className = "professional-card-identity";
+          if (person.profile_photo_url && /^https:\/\//i.test(person.profile_photo_url)) {
+            const photo = document.createElement("img");
+            photo.className = "professional-card-photo";
+            photo.src = person.profile_photo_url;
+            photo.alt = "Fotografia de " + person.full_name;
+            photo.loading = "lazy";
+            photo.referrerPolicy = "no-referrer";
+            identity.append(photo);
+          }
+          const heading = document.createElement("div");
+          addText(heading, "h3", "", person.full_name);
+          addText(heading, "p", "professional-specialty", person.headline || person.specialty);
+          identity.append(heading);
+          card.append(identity);
+          if (person.headline) addText(card, "p", "professional-specialty", person.specialty);
+          addText(card, "p", "", [person.zone, person.neighborhood, person.years_experience, person.availability].filter(Boolean).join(" · "));
+          addText(card, "p", "", person.description || "Profissional inscrito na rede ATER.");
+          addText(card, "h4", "professional-card-section", "Competências");
+          addText(card, "p", "", person.skills);
+          addText(card, "h4", "professional-card-section", "Experiência profissional");
+          addText(card, "p", "", person.work_experience);
+          addText(card, "h4", "professional-card-section", "Formação");
+          addText(card, "p", "", [person.education, person.certifications].filter(Boolean).join(" · "));
+          addText(card, "p", "professional-card-meta", [person.languages, person.work_mode].filter(Boolean).join(" · "));
+          const links = document.createElement("div");
+          links.className = "professional-card-links";
+          [["Portefólio", person.portfolio_url], ["LinkedIn", person.linkedin_url]].forEach(([label, href]) => {
+            if (!href || !/^https:\/\//i.test(href)) return;
+            const link = document.createElement("a");
+            link.href = href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = label + " ↗";
+            links.append(link);
+          });
+          if (links.childNodes.length) card.append(links);
           const contact = document.createElement("a");
           contact.className = "button button-primary";
-          contact.href = "https://wa.me/" + person.phone.replace(/\D/g, "");
+          contact.href = "https://wa.me/" + String(person.phone || "").replace(/\D/g, "");
           contact.target = "_blank";
           contact.rel = "noopener noreferrer";
           contact.textContent = "Contactar por WhatsApp ↗";
-          card.append(title, specialty, details, description, contact);
+          card.append(contact);
           publicProfessionalsList.append(card);
           if (aterRevealObserver) {
             card.classList.add("reveal");
