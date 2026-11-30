@@ -41,7 +41,7 @@
     message(dashboardMessage,"A actualizar dados…");
     const results = await Promise.all([
       client.from("inquiries").select("id,name,email,phone,service,location,neighborhood,budget_range,message,status,created_at").order("created_at",{ascending:false}).limit(100),
-      client.from("projects").select("id,title,location,published,created_at").order("created_at",{ascending:false}),
+      client.from("projects").select("id,title,location,category,description,image_url,published,created_at").order("created_at",{ascending:false}),
       client.from("inquiries").select("id",{count:"exact",head:true}).eq("status","novo"),
       client.from("professionals").select("id,code,full_name,phone,specialty,zone,years_experience,availability,status,consent_contact_public,created_at").order("created_at",{ascending:false}).limit(200),
       client.from("ater_admin_members").select("user_id,display_name,role,active,created_at").order("created_at",{ascending:false})
@@ -69,13 +69,39 @@
     if (!projects.error) {
       document.querySelector("#total-projects").textContent=projects.data.filter(p=>p.published).length;
       const list=document.querySelector("#projects-list"); list.replaceChildren();
+      if(!projects.data.length){list.textContent="Ainda não existem projectos no painel.";}
       projects.data.forEach(project=>{
         const row=document.createElement("div"); row.className="project-item";
+        const info=document.createElement("div"); info.className="project-item-info";
         const title=document.createElement("strong"); title.textContent=project.title;
-        const meta=document.createElement("small"); meta.textContent=(project.location||"Sem localização")+" · "+(project.published?"Publicado":"Rascunho");
-        row.append(title,meta); list.append(row);
+        const meta=document.createElement("small"); meta.textContent=(project.location||"Sem localização")+" · "+project.category+" · "+(project.published?"Publicado":"Rascunho");
+        info.append(title,meta); row.append(info);
+        const actions=document.createElement("div"); actions.className="project-actions";
+        const edit=document.createElement("button"); edit.type="button";edit.className="ghost";edit.textContent="Editar";
+        edit.addEventListener("click",()=>{
+          const form=document.querySelector("#project-form");
+          form.elements.project_id.value=project.id;
+          form.elements.title.value=project.title||"";
+          form.elements.location.value=project.location||"";
+          form.elements.category.value=project.category||"Construção";
+          form.elements.image_url.value=project.image_url||"";
+          form.elements.description.value=project.description||"";
+          form.elements.published.checked=!!project.published;
+          document.querySelector("#save-project").textContent="Actualizar projecto";
+          document.querySelector("#cancel-project-edit").hidden=false;
+          form.scrollIntoView({behavior:"smooth",block:"center"});
+        });
+        const remove=document.createElement("button");remove.type="button";remove.className="ghost danger";remove.textContent="Eliminar";
+        remove.addEventListener("click",async()=>{
+          if(!confirm("Eliminar o projecto «"+project.title+"»? Esta acção não pode ser desfeita."))return;
+          remove.disabled=true;
+          const {error}=await client.from("projects").delete().eq("id",project.id);
+          if(error){message(dashboardMessage,errorText("Não foi possível eliminar o projecto",error));remove.disabled=false;return;}
+          message(dashboardMessage,"Projecto eliminado.");await loadDashboard();
+        });
+        actions.append(edit,remove);row.append(actions);list.append(row);
       });
-    } else errors.push(errorText("Projectos",projects.error));
+    }
 
     const pros=document.querySelector("#professionals-list");
     pros.replaceChildren();
@@ -158,13 +184,66 @@
     if(error){message(dashboardMessage,errorText("Não foi possível adicionar membro",error));return;}
     form.reset();message(dashboardMessage,"Acesso da equipa actualizado.");await loadDashboard();
   });
-  document.querySelector("#project-form").addEventListener("submit",async event=>{
-    event.preventDefault(); const form=event.currentTarget; const data=new FormData(form);
-    const record={title:data.get("title"),location:data.get("location"),category:data.get("category"),image_url:data.get("image_url")||null,description:data.get("description")||"",published:data.get("published")==="on"};
-    const {error}=await client.from("projects").insert(record);
-    if(error){message(dashboardMessage,errorText("Não foi possível guardar o projecto",error));return;}
-    form.reset(); message(dashboardMessage,"Projecto adicionado."); await loadDashboard();
+  const projectForm=document.querySelector("#project-form");
+  const cancelProjectEdit=()=>{
+    projectForm.reset();projectForm.elements.project_id.value="";
+    document.querySelector("#save-project").textContent="Guardar projecto";
+    document.querySelector("#cancel-project-edit").hidden=true;
+  };
+  document.querySelector("#cancel-project-edit").addEventListener("click",cancelProjectEdit);
+  async function uploadProjectImage(file,projectId){
+    if(!file)return null;
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024)throw new Error("Use imagens JPG, PNG ou WEBP até 8 MB.");
+    const extension=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp"})[file.type];
+    const path=projectId+"/"+crypto.randomUUID()+"."+extension;
+    const {error}=await client.storage.from("ater-projects").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
+    if(error)throw error;
+    return client.storage.from("ater-projects").getPublicUrl(path).data.publicUrl;
+  }
+  projectForm.addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget;const data=new FormData(form);
+    const save=document.querySelector("#save-project");save.disabled=true;
+    try{
+      const projectId=String(data.get("project_id")||"").trim()||crypto.randomUUID();
+      let imageUrl=String(data.get("image_url")||"").trim()||null;
+      const cover=data.get("cover_file");
+      if(cover&&cover.size)imageUrl=await uploadProjectImage(cover,projectId);
+      const record={title:String(data.get("title")||"").trim(),location:String(data.get("location")||"").trim(),category:String(data.get("category")||"Construção"),image_url:imageUrl,description:String(data.get("description")||"").trim(),published:data.get("published")==="on"};
+      const editing=!!String(data.get("project_id")||"").trim();
+      const result=editing?await client.from("projects").update(record).eq("id",projectId):await client.from("projects").insert({id:projectId,...record});
+      if(result.error)throw result.error;
+      const files=Array.from(data.getAll("gallery_files")).filter(file=>file&&file.size);
+      for(const file of files){
+        const url=await uploadProjectImage(file,projectId);
+        const {error}=await client.from("project_images").insert({project_id:projectId,image_url:url,alt_text:record.title});
+        if(error)throw error;
+      }
+      cancelProjectEdit();message(dashboardMessage,"Projecto guardado. "+files.length+" fotografia(s) adicional(is) carregada(s).");await loadDashboard();
+    }catch(error){message(dashboardMessage,errorText("Não foi possível guardar o projecto",error));}
+    finally{save.disabled=false;}
   });
   client.auth.getSession().then(({data})=>checkAdmin(data.session));
   client.auth.onAuthStateChange((_event,session)=>checkAdmin(session));
 })();
+
+// Portefólio público: projectos publicados e respectivas galerias.
+const publicProjects=document.querySelector("#public-projects-grid");
+if(publicProjects&&db){
+  db.from("projects").select("id,title,description,location,category,image_url,project_images(image_url,alt_text,sort_order)").eq("published",true).order("created_at",{ascending:false}).then(({data,error})=>{
+    if(error){console.warn("Portefólio ATER:",error);return;}
+    if(!data||!data.length){publicProjects.hidden=true;return;}
+    publicProjects.replaceChildren();publicProjects.hidden=false;
+    data.forEach(project=>{
+      const card=document.createElement("article");card.className="public-project-card";
+      const media=document.createElement("div");media.className="public-project-media";
+      const images=[...(project.image_url?[{image_url:project.image_url,alt_text:project.title}]:[]),...(project.project_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0))];
+      images.slice(0,5).forEach(item=>{const img=document.createElement("img");img.src=item.image_url;img.alt=item.alt_text||project.title;img.loading="lazy";img.decoding="async";media.append(img);});
+      const body=document.createElement("div");body.className="public-project-body";
+      const category=document.createElement("p");category.className="project-kicker";category.textContent=project.category||"Projecto ATER";
+      const title=document.createElement("h3");title.textContent=project.title;
+      const description=document.createElement("p");description.textContent=project.description||"Trabalho realizado pela rede ATER.";
+      const location=document.createElement("small");location.textContent=project.location||"Moçambique";
+      body.append(category,title,description,location);card.append(media,body);publicProjects.append(card);
+    });
+  });
+}
