@@ -160,3 +160,26 @@ if (publicProfessionalsList) {
       });
   }
 }
+
+
+// Portefólio público: projectos publicados e respectivas galerias.
+const publicProjects=document.querySelector("#public-projects-grid");
+if(publicProjects&&db){
+  db.from("projects").select("id,title,description,location,category,image_url,project_images(image_url,alt_text,sort_order)").eq("published",true).order("created_at",{ascending:false}).then(({data,error})=>{
+    if(error){console.warn("Portefólio ATER:",error);return;}
+    if(!data||!data.length){publicProjects.hidden=true;return;}
+    publicProjects.replaceChildren();publicProjects.hidden=false;
+    data.forEach(project=>{
+      const card=document.createElement("article");card.className="public-project-card";
+      const media=document.createElement("div");media.className="public-project-media";
+      const images=[...(project.image_url?[{image_url:project.image_url,alt_text:project.title}]:[]),...(project.project_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0))];
+      images.slice(0,5).forEach(item=>{const img=document.createElement("img");img.src=item.image_url;img.alt=item.alt_text||project.title;img.loading="lazy";img.decoding="async";media.append(img);});
+      const body=document.createElement("div");body.className="public-project-body";
+      const category=document.createElement("p");category.className="project-kicker";category.textContent=project.category||"Projecto ATER";
+      const title=document.createElement("h3");title.textContent=project.title;
+      const description=document.createElement("p");description.textContent=project.description||"Trabalho realizado pela rede ATER.";
+      const location=document.createElement("small");location.textContent=project.location||"Moçambique";
+      body.append(category,title,description,location);card.append(media,body);publicProjects.append(card);
+    });
+  });
+}
