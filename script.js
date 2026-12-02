@@ -25,6 +25,19 @@ const supabaseReady = window.supabase && window.ATER_SUPABASE_URL && window.ATER
 const db = supabaseReady ? window.supabase.createClient(window.ATER_SUPABASE_URL, window.ATER_SUPABASE_ANON_KEY) : null;
 
 if (form && hint) {
+  // Preseleccionar el servicio cuando el visitante llega desde una tarjeta de servicios.
+  const serviceSelect = form.querySelector("#service");
+  if (serviceSelect) {
+    const requestedService = new URLSearchParams(window.location.search).get("servico");
+    const serviceAliases = {
+      "Construção": "Construção de casas",
+      "Remodelação": "Reconstrução e remodelação"
+    };
+    const serviceToSelect = serviceAliases[requestedService] || requestedService;
+    if (serviceToSelect && [...serviceSelect.options].some(option => option.textContent.trim() === serviceToSelect)) {
+      serviceSelect.value = serviceToSelect;
+    }
+  }
   const requiredContactFields=[...form.querySelectorAll("[required]")];
   const updateContactProgress=()=>{
     const done=requiredContactFields.filter(field=>field.type==="checkbox"?field.checked:field.value.trim()!=="").length;
