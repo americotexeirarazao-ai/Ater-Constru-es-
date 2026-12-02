@@ -1,50 +1,74 @@
-# Configuração Supabase — Ater Construções
+# Configuração do Supabase — ATER Construção e Serviços
 
-O painel de administração está em `/admin/`. Esta pasta é apenas a interface; os dados e a autenticação ficam no Supabase.
+Este guia descreve a configuração do backend usado pelo site público, registo de profissionais e painel administrativo.
 
-## 1. Criar o projeto
-1. Crie um projeto em https://supabase.com/.
-2. No projeto, abra **Project Settings → API**.
-3. Copie a **Project URL** e a chave **publishable** (ou a chave legacy **anon**).
-4. Edite `supabase-config.js` na raiz do repositório e substitua os dois valores de exemplo. Este ficheiro é usado pelo site público e pelo painel.
+## 1. Configurar a ligação
 
-**Nunca** use a chave `service_role` no site, no GitHub ou no navegador.
+1. Abra o projecto no [Supabase](https://supabase.com/).
+2. Em **Project Settings → API**, obtenha a **Project URL** e a chave **publishable** (ou a chave legacy **anon**).
+3. No repositório, edite `supabase-config.js` na raiz e coloque esses dois valores.
+4. Não use nem publique a chave `service_role`. Ela nunca deve estar no JavaScript do navegador.
 
-## 2. Criar as tabelas e políticas
-1. Abra **SQL Editor → New query**.
-2. Copie todo o conteúdo de `supabase/schema.sql`.
-3. Execute a consulta.
-4. Confirme que as tabelas `inquiries`, `projects` e `site_services` foram criadas.
+O mesmo ficheiro de configuração é carregado pelo site e pelo painel administrativo.
 
-## 3. Criar o primeiro administrador
-1. Em **Authentication → Users**, adicione o utilizador administrador com email e palavra-passe.
-2. Abra o SQL Editor e execute, substituindo pelo email que acabou de criar:
+## 2. Executar as migrações SQL
+
+Abra **SQL Editor → New query**. Execute os ficheiros abaixo, um de cada vez, pela ordem indicada. Os ficheiros estão na pasta `supabase/`.
+
+| Ordem | Ficheiro | Finalidade / dependência |
+|---:|---|---|
+| 1 | `schema.sql` | Estrutura inicial: pedidos, projectos, serviços e políticas base. |
+| 2 | `professionals.sql` | Registo e tabela de profissionais. |
+| 3 | `ater-platform.sql` | Equipa administrativa, permissões e estrutura operacional base. |
+| 4 | `forms-upgrade.sql` | Campos e consentimento dos pedidos de orçamento; depende de `schema.sql`. |
+| 5 | `professionals-profile-cv.sql` | Campos completos do perfil, consentimento de fotografia, directório público e actividade; depende de `professionals.sql`. |
+| 6 | `customer-management.sql` | Clientes e histórico; depende de `ater-platform.sql`. |
+| 7 | `work-teams-tasks.sql` | Equipas e tarefas; depende de `ater-platform.sql` e `customer-management.sql`. |
+| 8 | `portfolio-gallery.sql` | Galeria de fotografias dos projectos; depende de `ater-platform.sql`. |
+| 9 | `professional-task-assignment.sql` | Atribuição individual de tarefas; depende de `work-teams-tasks.sql` e da tabela de profissionais. |
+| 10 | `project-cost-planning.sql` | Planeamento informativo de custos; depende da estrutura de projectos, clientes e tarefas. |
+| 11 | `reviews-verified.sql` | Convites e moderação de avaliações; depende de `ater-platform.sql` e `professionals-profile-cv.sql`. |
+
+**Importante sobre o directório:** `professionals-profile-cv.sql` cria a vista completa `public_professionals`, incluindo os campos de perfil autorizados. O ficheiro antigo `public-professionals.sql` cria uma vista reduzida com o mesmo nome. **Não o execute depois da migração 5**, pois pode substituir a vista completa por uma versão reduzida.
+
+Se já executou algumas migrações, não volte a executar tudo por rotina. Confirme primeiro o que já foi aplicado e faça cópia de segurança antes de qualquer alteração. A ordem acima é para uma instalação nova ou para completar uma instalação de forma controlada.
+
+## 3. Criar o administrador principal
+
+1. No Supabase, abra **Authentication → Users** e crie a conta do administrador principal.
+2. Copie o email exacto dessa conta.
+3. No SQL Editor, execute o comando abaixo, substituindo o email de exemplo:
 
 ```sql
 update auth.users
 set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
   || jsonb_build_object('role', 'ater_admin')
-where email = 'O-EMAIL-DO-ADMIN';
+where email = 'admin@exemplo.com';
 ```
 
-3. Termine e volte a iniciar sessão no painel para atualizar a sessão com o papel de administrador.
-4. Em Authentication → URL Configuration, adicione `https://americotexeirarazao-ai.github.io` aos Redirect URLs, se necessário.
+4. Termine a sessão e volte a entrar no painel para renovar a sessão.
+5. Abra [o painel ATER](https://americotexeirarazao-ai.github.io/Ater-Constru-es-/admin/).
 
-## 4. Abrir o painel
-Depois da publicação, visite:
+O administrador principal pode autorizar membros da equipa no painel. Cada pessoa deve usar a sua própria conta; não partilhe a conta principal.
 
-https://americotexeirarazao-ai.github.io/Ater-Constru-es-/admin/
+## 4. Directório público de profissionais
 
-## Segurança
-- As políticas RLS impedem visitantes de ler pedidos ou gerir projetos.
-- Apenas contas autenticadas com `app_metadata.role = ater_admin` podem consultar pedidos e gerir conteúdo.
-- Os visitantes podem inserir pedidos de orçamento; não podem consultar os pedidos existentes.
-- O bucket `ater-projects` é privado e reservado a administradores.
-- A chave pública é concebida para estar no frontend, mas a segurança depende das políticas RLS.
-- Não partilhe a service_role key. Ative proteção contra abuso/rate limits no Supabase antes de anunciar o formulário em larga escala.
+Um profissional só aparece no directório quando:
+- o estado está como `approved`; **e**
+- autorizou expressamente a divulgação dos seus dados de contacto (`consent_contact_public = true`).
 
-## Limitações desta primeira versão
-- O painel já permite iniciar sessão, consultar pedidos e adicionar projetos.
-- O formulário público do site ainda precisa de ser ligado ao Supabase para gravar pedidos.
-- Upload de fotografias, edição/remoção de projetos, gestão de serviços e gestão de contas serão fases seguintes.
-- Antes de usar com dados reais, testar permissões com uma conta visitante e com a conta administradora.
+A fotografia só aparece quando também autorizou a divulgação da fotografia (`consent_photo_public = true`). Aprovar o perfil não substitui nem altera os consentimentos. Se um perfil aprovado não aparece, confirme primeiro estes três valores no painel/Supabase.
+
+## 5. Armazenamento de fotografias
+
+As migrações de perfil e galeria configuram os buckets usados pela aplicação. Antes de divulgar o registo em grande escala, reveja as políticas de upload, limites de tamanho e tipos MIME, e teste o envio com uma conta visitante e com uma conta autorizada.
+
+## 6. Segurança e validação
+
+- Mantenha Row Level Security (RLS) activa nas tabelas com dados pessoais ou operacionais.
+- Nunca exponha a chave `service_role`.
+- Teste permissões com uma conta anónima, administrador principal e cada função de equipa.
+- Confirme que utilizadores sem permissão não conseguem consultar pedidos, clientes, actividades ou dados privados.
+- Faça cópia de segurança antes de alterações de esquema.
+
+**Nota:** publicar ficheiros na branch `main` não executa SQL no Supabase. As migrações só ficam aplicadas depois de as executar no SQL Editor e confirmar o resultado.
