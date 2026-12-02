@@ -1,4 +1,4 @@
-const CACHE_NAME = "ater-construcoes-v23";
+const CACHE_NAME = "ater-construcoes-v24";
 const APP_SHELL = ["./", "./index.html", "./styles.css", "./script.js", "./manifest.webmanifest", "./offline.html", "./assets/icon.svg", "./pages.css", "./pages.js", "./servicos.html", "./profissionais.html", "./projectos.html", "./sobre.html", "./contactos.html", "./professionals/index.html", "./professionals/professionals.js", "./cv.html", "./cv.js", "./avaliar.html", "./avaliar.js"];
 
 self.addEventListener("install", event => {
