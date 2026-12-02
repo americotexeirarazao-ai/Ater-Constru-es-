@@ -1,30 +1,47 @@
-# Ater Construções — Website e PWA
+# ATER Construção e Serviços
 
-Site institucional responsivo em HTML, CSS e JavaScript, com base inicial para instalação como aplicação (PWA).
+Plataforma digital que aproxima clientes e profissionais independentes da construção civil em Moçambique. A ATER começa por Maputo e zonas próximas, com possibilidade de expansão.
 
-## Funcionalidades nesta versão
-- Layout responsivo para telemóvel, tablet e computador.
-- Navegação móvel acessível e animações de entrada discretas.
-- Manifesto PWA e ícone próprio.
-- Service worker com cache da estrutura principal e página offline.
-- Instalação suportada nos navegadores compatíveis.
+**Site publicado:** https://americotexeirarazao-ai.github.io/Ater-Constru-es-/
 
-## Instalar
-- Android/Chrome: abrir o site e usar o menu do navegador ou o botão **Instalar app** quando aparecer.
-- iPhone/iPad: abrir no Safari, tocar em **Partilhar** e escolher **Adicionar ao ecrã principal**.
-- Computador: usar o ícone de instalação na barra de endereço quando o navegador o disponibilizar.
+## O que já está no projecto
 
-A instalação e o modo offline devem ser testados após a publicação em HTTPS. O primeiro carregamento requer ligação à Internet.
+- Site institucional responsivo, com apresentação dos serviços e projectos.
+- Registo de profissionais com perfil, especialidade, zona, experiência, disponibilidade e fotografia.
+- Revisão administrativa das inscrições e directório público condicionado à aprovação **e** ao consentimento de divulgação.
+- Criador de CV sem obrigar a criar conta; os dados ficam guardados localmente no dispositivo do utilizador.
+- Painel administrativo com gestão de pedidos, projectos, profissionais e áreas operacionais preparadas no código.
+- Integração com Supabase para autenticação e dados.
+- Base PWA: manifesto e service worker para instalação nos navegadores compatíveis.
 
-## Antes de divulgar
-1. Definir o email oficial em `CONTACT_EMAIL` no `script.js`.
-2. Substituir os cartões demonstrativos do portfólio por fotografias e descrições reais.
-3. Adicionar telefone, WhatsApp, morada, zona de intervenção e redes sociais oficiais.
-4. Confirmar textos, serviços e identidade visual com a empresa.
+## Páginas
 
-## Próxima etapa: painel administrativo
-O painel de gestão não deve ser implementado como uma página HTML com uma palavra-passe fixa no JavaScript. Isso não seria seguro. É necessário integrar autenticação e base de dados num backend (por exemplo, Supabase ou Firebase) antes de guardar pedidos, imagens, clientes ou dados de obras.
+- [Página principal](https://americotexeirarazao-ai.github.io/Ater-Constru-es-/)
+- [Criar CV gratuito](https://americotexeirarazao-ai.github.io/Ater-Constru-es-/cv.html)
+- [Registo de profissionais](https://americotexeirarazao-ai.github.io/Ater-Constru-es-/professionals/)
+- [Painel administrativo](https://americotexeirarazao-ai.github.io/Ater-Constru-es-/admin/)
 
-## Publicação
-GitHub Pages: **Settings → Pages → Deploy from a branch → main → /(root)**.
-O formulário atual ainda não envia dados para um servidor; requer configuração do email ou integração backend.
+## Como funciona o modelo ATER
+
+A ATER divulga profissionais e facilita o contacto e a organização dos trabalhos. Cliente e profissional negoceiam directamente o serviço, preço, materiais, prazos e pagamento. Nesta fase, a ATER não recebe, guarda nem movimenta dinheiro das obras e não cobra comissão.
+
+A aprovação de um perfil não é uma garantia de qualidade ou de execução. A publicação de dados de contacto e de fotografia depende sempre do consentimento específico do profissional.
+
+## Configuração e publicação
+
+1. Configure a URL e a chave pública (publishable/anon) do Supabase em `supabase-config.js`.
+2. Execute as migrações pela ordem indicada em [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
+3. Configure utilizadores e funções administrativas conforme [admin/README.md](admin/README.md).
+4. Publique pela branch `main` com GitHub Pages e confirme o resultado em **Actions**.
+
+**Segurança:** nunca coloque a chave `service_role` no frontend ou no GitHub. A chave publishable/anon pode estar no frontend; as políticas RLS do Supabase devem proteger os dados.
+
+## Instalação no telemóvel
+
+Em Android, abra o site no Chrome e use **Instalar app** ou **Adicionar ao ecrã principal**, quando disponível. No iPhone, use Safari → Partilhar → Adicionar ao ecrã principal. A disponibilidade depende do navegador e dos requisitos PWA. Teste a instalação num dispositivo real depois da publicação.
+
+## Estado e limitações importantes
+
+O código no GitHub não significa, por si só, que todas as migrações já foram executadas no Supabase ou que todos os fluxos foram testados com contas reais. A submissão de formulários e o acesso ao painel precisam de ligação à Internet e de configuração válida do Supabase.
+
+As áreas operacionais devem ser verificadas com os papéis e políticas RLS antes de serem usadas com dados reais. O projecto ainda precisa de testes de ponta a ponta em Android, iPhone e computador; não existe actualmente uma suite automatizada de testes no repositório.
