@@ -150,11 +150,11 @@
         const zone=document.createElement("td");zone.textContent=person.zone;
         const experience=document.createElement("td");experience.textContent=person.years_experience;
         const availability=document.createElement("td");availability.textContent=person.availability;
-        const consent=document.createElement("td");consent.textContent=person.consent_contact_public?"Autorizou publicação":"Não autorizou publicação";consent.className=person.consent_contact_public?"consent-yes":"consent-no";
+        const consent=document.createElement("td");consent.textContent=person.consent_contact_public?"Autorizou publicação no directório":"Sem autorização — perfil oculto no directório público";consent.className=person.consent_contact_public?"consent-yes":"consent-no";consent.title="A ATER não publica o perfil nem o telefone sem autorização expressa do profissional.";
         const phone=document.createElement("td");phone.textContent=person.consent_contact_public?person.phone:(person.phone+" (privado)");
         const actions=document.createElement("td");
         const details=document.createElement("button");details.type="button";details.className="ghost";details.textContent="Ficha + histórico";details.addEventListener("click",()=>openProfessionalDetails(person));actions.append(details);const edit=document.createElement("button");edit.type="button";edit.className="ghost";edit.textContent="Editar perfil";edit.addEventListener("click",()=>openProfessionalEditor(person));actions.append(edit);
-        const state=document.createElement("strong");state.textContent=labels[person.status]||person.status;actions.append(state);
+        const state=document.createElement("strong");state.textContent=person.status==="approved"&&!person.consent_contact_public?"Aprovado · oculto do público":(labels[person.status]||person.status);state.title=person.status==="approved"&&!person.consent_contact_public?"A aprovação administrativa não substitui a autorização do profissional para divulgação pública.":"";actions.append(state);
         const select=document.createElement("select");select.setAttribute("aria-label","Alterar estado de "+person.full_name);
         [["pending","Pendente"],["approved","Aprovar"],["unavailable","Indisponível"],["suspended","Suspender"],["rejected","Rejeitar"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=value===person.status;select.append(option);});
         select.addEventListener("change",async()=>{
