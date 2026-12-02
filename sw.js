@@ -1,5 +1,5 @@
-const CACHE_NAME = "ater-construcoes-v19";
-const APP_SHELL = ["./", "./index.html", "./styles.css", "./script.js", "./manifest.webmanifest", "./offline.html", "./assets/icon.svg", "./pages.css", "./pages.js", "./servicos.html", "./profissionais.html", "./projectos.html", "./sobre.html", "./contactos.html", "./professionals/index.html", "./cv.html", "./cv.js", "./avaliar.html", "./avaliar.js"];
+const CACHE_NAME = "ater-construcoes-v20";
+const APP_SHELL = ["./", "./index.html", "./styles.css", "./script.js", "./manifest.webmanifest", "./offline.html", "./assets/icon.svg", "./pages.css", "./pages.js", "./servicos.html", "./profissionais.html", "./projectos.html", "./sobre.html", "./contactos.html", "./professionals/index.html", "./professionals/professionals.js", "./cv.html", "./cv.js", "./avaliar.html", "./avaliar.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
