@@ -25,7 +25,7 @@ const supabaseReady = window.supabase && window.ATER_SUPABASE_URL && window.ATER
 const db = supabaseReady ? window.supabase.createClient(window.ATER_SUPABASE_URL, window.ATER_SUPABASE_ANON_KEY) : null;
 
 if (form && hint) {
-  // Preseleccionar el servicio cuando el visitante llega desde una tarjeta de servicios.
+  // Pré-seleccionar o serviço quando o visitante chega de um cartão de serviços.
   const serviceSelect = form.querySelector("#service");
   if (serviceSelect) {
     const requestedService = new URLSearchParams(window.location.search).get("servico");
