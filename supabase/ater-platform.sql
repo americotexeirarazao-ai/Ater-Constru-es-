@@ -207,7 +207,7 @@ begin
    parts := string_to_array(item,':'); tbl := parts[1];
    execute format('drop policy if exists %I on public.%I', 'ATER read '||tbl, tbl);
    execute format('create policy %I on public.%I for select to authenticated using (public.has_ater_permission(%L))','ATER read '||tbl,tbl,parts[2]);
-   execute format('drop policy if exists %I on public.%I', 'ATER write '||tbl, tbl);
+   execute format('drop policy if exists %I on public.%I', 'ATER admin full access '||tbl, tbl);
    execute format('create policy %I on public.%I for all to authenticated using (public.has_ater_permission(%L)) with check (public.has_ater_permission(%L))','ATER admin full access '||tbl,tbl,'platform.manage','platform.manage');
    execute format('drop policy if exists %I on public.%I','ATER update '||tbl,tbl);
    execute format('create policy %I on public.%I for update to authenticated using (public.has_ater_permission(%L)) with check (public.has_ater_permission(%L))','ATER update '||tbl,tbl,parts[3],parts[3]);
