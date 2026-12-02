@@ -14,7 +14,22 @@
   photo?.addEventListener("change",()=>{const file=photo.files[0];if(!file){preview.hidden=true;photoUrl="";return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>3*1024*1024){photo.value="";message.textContent="A fotografia deve ser JPG, PNG ou WEBP até 3 MB.";message.classList.add("error");return;}const reader=new FileReader();reader.onload=()=>{photoUrl=String(reader.result);photoImg.src=photoUrl;preview.hidden=false;};reader.readAsDataURL(file);});
   const get=n=>String(new FormData(form).get(n)||"").trim();
   const escape=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const makeCv=()=>{const rows=[["Especialidade",get("specialty")],["Experiência",get("years_experience")],["Zona",get("zone")+" "+get("neighborhood")],["Disponibilidade",get("availability")],["Modo de trabalho",get("work_mode")],["Idiomas",get("languages")],["Formação e certificados",get("certifications")]];return (photoUrl?'<img src="'+escape(photoUrl)+'" alt="Fotografia">':"")+'<h3>'+escape(get("full_name"))+'</h3><p><strong>'+escape(get("specialty"))+'</strong></p><p>'+[get("phone"),get("email")].filter(Boolean).map(escape).join(" · ")+'</p><h4>Perfil profissional</h4><p>'+escape(get("description")||"Profissional da rede ATER.")+'</p><h4>Experiência e competências</h4><ul>'+rows.filter(x=>x[1].trim()).map(x=>'<li><strong>'+escape(x[0])+':</strong> '+escape(x[1])+'</li>').join("")+'</ul><p style="margin-top:24px;color:#718346;font-weight:700">ATER · CONSTRUÇÃO E SERVIÇOS</p><p style="font-size:9px;color:#777">CV gerado com os dados fornecidos pelo profissional. A ATER não certifica automaticamente as informações apresentadas.</p>';};
+  const safeExternalLink=value=>{try{const url=new URL(value);return url.protocol==="https:"?url.href:"";}catch{return "";}};
+  const makeCv=()=>{
+    const rows=[["Especialidade",get("specialty")],["Experiência",get("years_experience")],["Zona",get("zone")+" "+get("neighborhood")],["Disponibilidade",get("availability")],["Modo de trabalho",get("work_mode")],["Idiomas",get("languages")],["Formação",get("education")],["Certificados",get("certifications")]];
+    const links=[["Portefólio",get("portfolio_url")],["LinkedIn",get("linkedin_url")]].map(([label,value])=>{const href=safeExternalLink(value);return href?'<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>':"";}).join("");
+    const section=(title,value)=>value?'<h4>'+escape(title)+'</h4><p>'+escape(value)+'</p>':"";
+    return (photoUrl?'<img src="'+escape(photoUrl)+'" alt="Fotografia">':"")+
+      '<h3>'+escape(get("full_name"))+'</h3>'+
+      (get("headline")?'<p><strong>'+escape(get("headline"))+'</strong></p>':'<p><strong>'+escape(get("specialty"))+'</strong></p>')+
+      '<p>'+[get("phone"),get("email")].filter(Boolean).map(escape).join(" · ")+'</p>'+
+      section("Resumo profissional",get("description"))+
+      section("Competências",get("skills"))+
+      section("Experiência profissional",get("work_experience"))+
+      (rows.some(x=>x[1].trim())?'<h4>Informações profissionais</h4><ul>'+rows.filter(x=>x[1].trim()).map(x=>'<li><strong>'+escape(x[0])+':</strong> '+escape(x[1])+'</li>').join("")+'</ul>':"")+
+      (links?'<h4>Ligações profissionais</h4><ul>'+links+'</ul>':"")+
+      '<p style="margin-top:24px;color:#718346;font-weight:700">ATER · CONSTRUÇÃO E SERVIÇOS</p><p style="font-size:9px;color:#777">CV gerado com os dados fornecidos pelo profissional. A ATER não certifica automaticamente as informações apresentadas.</p>';
+  };
   const cv=document.querySelector("#cv-preview"),showCv=()=>{if(!form.reportValidity()){message.textContent="Preencha os campos obrigatórios antes de gerar o CV.";return false;}cv.innerHTML=makeCv();cv.hidden=false;return true;};
   document.querySelector("#preview-cv").addEventListener("click",showCv);
   document.querySelector("#download-cv").addEventListener("click",()=>{if(showCv())window.print();});
