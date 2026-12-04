@@ -227,6 +227,11 @@ if (publicProfessionalsList) {
             links.append(link);
           });
           if (links.childNodes.length) card.append(links);
+          const profileLink=document.createElement("a");
+          profileLink.className="button button-secondary";
+          profileLink.href="profissional.html?id="+encodeURIComponent(person.id);
+          profileLink.textContent="Ver perfil completo ↗";
+          card.append(profileLink);
           const contact = document.createElement("a");
           contact.className = "button button-primary";
           contact.href = "https://wa.me/" + String(person.phone || "").replace(/\D/g, "");
