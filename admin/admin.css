@@ -54,3 +54,58 @@ button:disabled{opacity:.6;cursor:wait}
 .cost-filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}.cost-filter-row label{font-weight:700;color:var(--ink)}.cost-filter-row select{min-width:min(100%,260px);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 
 #project-report-content{margin-top:18px}.report-project-heading h3{margin:0 0 4px;font-size:21px}.report-project-heading p{margin:0 0 16px;color:var(--muted);font-size:13px}.report-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.report-metrics article{padding:14px;border:1px solid var(--line);background:#fbfcf9;min-width:0}.report-metrics span,.report-metrics small{display:block;color:var(--muted);font-size:11px}.report-metrics strong{display:block;margin:7px 0;font-size:clamp(17px,2vw,23px);overflow-wrap:anywhere}.report-progress{margin:20px 0}.report-progress-label{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}.report-progress-track{height:12px;border-radius:20px;background:#e4e8df;overflow:hidden}.report-progress-track span{display:block;height:100%;border-radius:20px;background:#879b48;transition:width .25s ease}.report-list{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.report-list h4{margin:0 0 8px}.report-list ul{margin:0;padding-left:20px}.report-list li{padding:5px 0;font-size:13px}@media(max-width:760px){.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.report-metrics{grid-template-columns:1fr}}
+
+
+/* ATER Admin UI refresh · responsive, consistent management workspace */
+:root{
+  --admin-radius:14px;
+  --admin-shadow:0 12px 34px rgba(23,37,31,.07);
+  --admin-accent:#91a64b;
+}
+body{background:linear-gradient(180deg,#f5f6f1 0%,#e9ece4 100%);font-family:"DM Sans",Inter,system-ui,sans-serif}
+.shell{max-width:1280px;padding:24px clamp(14px,3vw,34px) 48px}
+.topbar{position:relative;padding:12px 0 22px}
+.mark{border-radius:11px;background:#fff;box-shadow:0 4px 14px rgba(23,37,31,.06)}
+.login-card,.panel,.stats article{border-radius:var(--admin-radius);box-shadow:var(--admin-shadow)}
+.login-card{padding:clamp(24px,4vw,40px)}
+.login-card h1,.welcome h1{font-family:Manrope,Inter,sans-serif;font-weight:800;letter-spacing:-1.7px}
+.welcome{align-items:flex-end;gap:18px}
+.welcome .muted{max-width:650px}
+.admin-nav{
+  top:0;gap:7px;padding:12px 0;background:rgba(245,246,241,.94);
+  backdrop-filter:blur(12px);border-bottom:1px solid rgba(220,224,215,.9)
+}
+.admin-nav a{border-radius:999px;padding:10px 14px;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
+.admin-nav a:hover,.admin-nav a:focus-visible{background:#e9efd9;border-color:#c5d66b}
+.stats{gap:12px}
+.stats article{padding:20px 22px;position:relative;overflow:hidden}
+.stats article:after{content:"";position:absolute;right:-24px;top:-28px;width:90px;height:90px;border-radius:50%;background:rgba(197,214,107,.14)}
+.stats span{font-weight:600}
+.stats strong{font:800 clamp(26px,3vw,36px)/1.1 Manrope,Inter,sans-serif;letter-spacing:-1px}
+.panel{padding:clamp(16px,2.5vw,26px);margin:18px 0;scroll-margin-top:88px}
+.panel-head{gap:14px;flex-wrap:wrap}
+.panel-head h2{font:800 clamp(19px,2.2vw,24px)/1.2 Manrope,Inter,sans-serif;letter-spacing:-.5px}
+.primary,.ghost{border-radius:999px;min-height:42px;padding:11px 17px;transition:transform .18s,box-shadow .18s,background .18s}
+.primary:hover,.ghost:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(23,37,31,.09)}
+input,select,textarea{border-radius:10px;min-height:43px;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#91a64b;box-shadow:0 0 0 3px rgba(145,166,75,.16)}
+table{font-size:12px}
+th{background:#f7f8f4;position:sticky;top:0;z-index:1}
+th,td{padding:14px 12px}
+tbody tr:hover{background:#fafbf7}
+.status{border-radius:999px;font-weight:700}
+.module-grid article,.professional-detail-panel,.cost-summary article,.report-metrics article{border-radius:12px}
+.admin-field{gap:8px}
+.admin-field span{line-height:1.45}
+button:focus-visible,a:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(145,166,75,.25)}
+@media(max-width:760px){
+  .shell{padding:14px 12px 34px}
+  .topbar{align-items:flex-start;gap:12px}
+  .welcome{align-items:flex-start;flex-direction:column;margin:24px 0 18px}
+  .admin-nav{position:static;overflow:visible}
+  .admin-nav a{font-size:11px;padding:9px 11px}
+  .panel{padding:16px;margin:13px 0}
+  .table-wrap{border:1px solid var(--line);border-radius:10px}
+  th,td{padding:11px 9px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
