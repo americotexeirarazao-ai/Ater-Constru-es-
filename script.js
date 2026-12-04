@@ -129,7 +129,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 
 
 // Filtros interativos do portefólio.
-const filterButtons = document.querySelectorAll(".filter-chip");
+const filterButtons = document.querySelectorAll(".project-filters .filter-chip");
 const projectCards = document.querySelectorAll(".project-card[data-category]");
 filterButtons.forEach(button => {
   button.addEventListener("click", () => {
@@ -256,7 +256,8 @@ if(publicProfessionalsList&&professionalFilters){
     const query=normalizeText(professionalSearch?.value||"").trim();
     const filter=normalizeText(activeProfessionalFilter);
     let visible=0;
-    publicProfessionalsList.querySelectorAll(".professional-public-card").forEach(card=>{
+    const allCards=publicProfessionalsList.querySelectorAll(".professional-public-card");
+    allCards.forEach(card=>{
       const specialty=normalizeText(card.dataset.specialty);
       const categoryMatch=filter==="all"||specialty.includes(filter)||(filter==="construcao civil"&&specialty.includes("construcao"))||(filter==="pintura"&&specialty.includes("acabamento"));
       const searchMatch=!query||normalizeText(card.dataset.search).includes(query);
@@ -265,7 +266,9 @@ if(publicProfessionalsList&&professionalFilters){
     });
     let empty=publicProfessionalsList.querySelector(".directory-filter-empty");
     if(!empty){empty=document.createElement("p");empty.className="directory-status directory-filter-empty";empty.textContent="Não foram encontrados profissionais para estes filtros.";publicProfessionalsList.append(empty);}
-    empty.hidden=visible>0||!publicProfessionalsList.querySelector(".professional-public-card");
+    empty.hidden=visible>0||!allCards.length;
+    const count=document.querySelector("#professional-results-count");
+    if(count)count.textContent=allCards.length ? `${visible} de ${allCards.length} profissional(is)` : "Sem profissionais publicados";
   };
   professionalSearch?.addEventListener("input",applyProfessionalFilters);
   professionalFilters.querySelectorAll("[data-professional-filter]").forEach(button=>{
