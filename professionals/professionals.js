@@ -42,7 +42,15 @@
       const file=photo.files[0];if(file){const path=crypto.randomUUID()+"."+({"image/jpeg":"jpg","image/png":"png","image/webp":"webp"})[file.type];const uploaded=await db.storage.from("ater-professional-photos").upload(path,file,{upsert:false,contentType:file.type});if(uploaded.error)throw uploaded.error;record.profile_photo_url=db.storage.from("ater-professional-photos").getPublicUrl(path).data.publicUrl;}else if(get("profile_photo_url")){const candidate=get("profile_photo_url");if(!/^https:\/\//i.test(candidate))throw new Error("Use um URL HTTPS para a fotografia.");record.profile_photo_url=candidate;}
       const result=await db.from("professionals").insert(record);if(result.error)throw result.error;
       form.reset();photoUrl="";preview.hidden=true;cv.hidden=true;progress();if(count)count.textContent="0";message.textContent="Inscrição recebida. Ficou pendente de análise pela ATER.";
-    }catch(error){console.error(error);message.classList.add("error");message.textContent="Não foi possível guardar. Confirme a migração professionals-profile-cv.sql e tente novamente.";}
+    }catch(error){console.error(error);message.classList.add("error");const code=error?.code ? " (código "+error.code+")" : "";
+      const detail=String(error?.message||"").trim();
+      let friendly="Não foi possível guardar a inscrição.";
+      if(error?.code==="42501") friendly="O Supabase recusou a gravação por falta de permissão. Verifique a política de inscrição pública (RLS).";
+      else if(error?.code==="23505") friendly="Já existe um registo com estes dados. Verifique se já enviou a inscrição.";
+      else if(error?.code==="42P01") friendly="A tabela de profissionais não foi encontrada. Confirme a migração professionals.sql.";
+      else if(error?.code==="42703") friendly="A base de dados ainda não tem um dos campos do formulário. Confirme as migrações de perfil profissional.";
+      else if(/fetch|network|load failed/i.test(detail)) friendly="Não foi possível contactar o Supabase. Verifique a ligação à internet e tente novamente.";
+      message.textContent=friendly+(detail ? " Detalhe: "+detail : "")+code;}
     finally{button.disabled=false;button.innerHTML='Enviar inscrição gratuita <span>↗</span>';}
   });
 })();
