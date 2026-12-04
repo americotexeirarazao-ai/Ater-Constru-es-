@@ -1,0 +1,24 @@
+(() => {
+const root=document.querySelector("#professional-profile"),id=new URLSearchParams(location.search).get("id");
+const db=window.supabase?.createClient&&window.ATER_SUPABASE_URL&&window.ATER_SUPABASE_ANON_KEY?window.supabase.createClient(window.ATER_SUPABASE_URL,window.ATER_SUPABASE_ANON_KEY):null;
+const add=(p,t,c,v)=>{if(v==null||String(v).trim()==="")return;const e=document.createElement(t);if(c)e.className=c;e.textContent=String(v);p.append(e);};
+const block=(title,value)=>{if(!value)return;const e=document.createElement("section");e.className="profile-detail-section";add(e,"h2","",title);add(e,"p","",value);root.append(e);};
+const safe=v=>{try{const u=new URL(v);return u.protocol==="https:"?u.href:null;}catch{return null;}};
+const fail=m=>{root.replaceChildren();add(root,"p","directory-status",m);};
+if(!id||!db){fail(id?"Ligação ao directório indisponível.":"Perfil não indicado. Volte ao directório.");return;}
+db.from("public_professionals").select("id,full_name,phone,specialty,description,zone,neighborhood,years_experience,availability,work_mode,profile_photo_url,headline,skills,work_experience,education,languages,certifications,portfolio_url,linkedin_url").eq("id",id).maybeSingle().then(async({data:p,error})=>{
+if(error||!p){fail("Este perfil não está disponível publicamente ou não tem autorização de divulgação.");return;}
+root.replaceChildren();const head=document.createElement("article");head.className="professional-profile-header";
+if(p.profile_photo_url&&safe(p.profile_photo_url)){const img=document.createElement("img");img.className="professional-profile-photo";img.src=safe(p.profile_photo_url);img.alt="Fotografia de "+p.full_name;img.loading="lazy";head.append(img);}
+const info=document.createElement("div");info.className="professional-profile-identity";add(info,"p","eyebrow","PROFISSIONAL DA REDE ATER");add(info,"h2","",p.full_name);add(info,"p","professional-specialty",p.headline||p.specialty);add(info,"p","","Especialidade: "+(p.specialty||"Não indicada"));add(info,"p","",[p.zone,p.neighborhood,p.years_experience,p.availability,p.work_mode].filter(Boolean).join(" · "));head.append(info);root.append(head);
+const actions=document.createElement("div");actions.className="professional-profile-actions";
+if(p.phone){const n=String(p.phone).replace(/\D/g,"");if(n){const a=document.createElement("a");a.className="button button-primary";a.href="https://wa.me/"+n;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Contactar por WhatsApp ↗";actions.append(a);}}
+const share=document.createElement("button");share.className="button button-secondary";share.type="button";share.textContent="Partilhar perfil";share.addEventListener("click",async()=>{try{if(navigator.share)await navigator.share({title:p.full_name,url:location.href});else{await navigator.clipboard.writeText(location.href);share.textContent="Ligação copiada ✓";}}catch(e){}});actions.append(share);root.append(actions);
+block("Sobre o profissional",p.description);block("Competências",p.skills);block("Experiência profissional",p.work_experience);block("Formação e certificações",[p.education,p.certifications].filter(Boolean).join("\n\n"));block("Idiomas",p.languages);
+const links=document.createElement("section");links.className="professional-profile-links";add(links,"h2","","Ligações profissionais");[["Portefólio",p.portfolio_url],["LinkedIn",p.linkedin_url]].forEach(([label,v])=>{const u=safe(v);if(!u)return;const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=label+" ↗";links.append(a);});if(links.children.length>1)root.append(links);
+const {data:reviews}=await db.from("reviews").select("reviewer_name,rating,comment,created_at").eq("professional_id",p.id).eq("status","published").order("created_at",{ascending:false}).limit(20);
+if(reviews?.length){const box=document.createElement("section");box.className="profile-reviews";add(box,"h2","","Avaliações publicadas");reviews.forEach(r=>{const item=document.createElement("article");item.className="profile-review";add(item,"strong","",r.reviewer_name||"Cliente ATER");add(item,"span","profile-review-rating","★".repeat(Number(r.rating)||0)+" · "+r.rating+"/5");add(item,"p","",r.comment);box.append(item);});root.append(box);}else block("Avaliações","Ainda não existem avaliações publicadas.");
+add(root,"p","profile-privacy-note","As informações apresentadas foram autorizadas para divulgação pública. Preços, contratação e pagamentos são combinados directamente entre cliente e profissional.");
+document.title=p.full_name+" | ATER";document.querySelector("#profile-title").textContent=p.full_name;document.querySelector("#profile-intro").textContent=p.headline||p.specialty||"Perfil profissional da rede ATER.";
+}).catch(()=>fail("Ocorreu um erro ao carregar este perfil. Tente novamente."));
+})();
