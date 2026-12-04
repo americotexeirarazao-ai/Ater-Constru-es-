@@ -16,6 +16,25 @@
   const message = (el, text) => { if(el) el.textContent = text; };
   const errorText = (label, error) => label + ": " + (error?.message || error?.code || "erro desconhecido");
 
+  let inquiriesChart=null, professionalsChart=null;
+  function renderAdminCharts(inquiries=[], professionals=[]) {
+    if(!window.Chart)return;
+    const inquiryCanvas=document.querySelector("#inquiries-chart");
+    const professionalCanvas=document.querySelector("#professionals-chart");
+    const statusLabels=[["novo","Novos"],["em_analise","Em análise"],["respondido","Respondidos"],["arquivado","Arquivados"]];
+    const inquiryValues=statusLabels.map(([key])=>inquiries.filter(item=>item.status===key).length);
+    const professionalLabels=[["pending","Pendentes"],["approved","Aprovados"],["unavailable","Indisponíveis"],["suspended","Suspensos"],["rejected","Rejeitados"]];
+    const professionalValues=professionalLabels.map(([key])=>professionals.filter(item=>item.status===key).length);
+    if(inquiryCanvas){
+      if(inquiriesChart)inquiriesChart.destroy();
+      inquiriesChart=new Chart(inquiryCanvas,{type:"bar",data:{labels:statusLabels.map(item=>item[1]),datasets:[{label:"Pedidos",data:inquiryValues,backgroundColor:["#c5d66b","#9aab6b","#6d927c","#aab2a9"],borderRadius:8,maxBarThickness:42}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#edf0e8"}},x:{grid:{display:false}}}}});
+    }
+    if(professionalCanvas){
+      if(professionalsChart)professionalsChart.destroy();
+      professionalsChart=new Chart(professionalCanvas,{type:"doughnut",data:{labels:professionalLabels.map(item=>item[1]),datasets:[{data:professionalValues,backgroundColor:["#d7b96e","#91a64b","#6d927c","#8b8f9b","#bb7770"],borderWidth:2,borderColor:"#fff",hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:"66%",plugins:{legend:{position:"bottom",labels:{boxWidth:10,usePointStyle:true,padding:14,font:{size:11}}}}}});
+    }
+  }
+
   async function checkAdmin(session) {
     if (!session) { loginView.hidden=false; dashboard.hidden=true; return; }
     const owner = session.user?.app_metadata?.role === "ater_admin";
@@ -85,6 +104,7 @@
       client.from("ater_admin_members").select("user_id,display_name,role,active,created_at").order("created_at",{ascending:false})
     ]);
     const [inq, projects, fresh, professionals, members] = results;
+    renderAdminCharts(inq.data||[],professionals.data||[]);
     const errors = [];
 
     if (!inq.error) {
@@ -699,6 +719,9 @@
   document.querySelector("#refresh-reviews")?.addEventListener("click",loadReviews);
   document.querySelector("#refresh-customers")?.addEventListener("click",loadCustomers);
 
+  const navIcons={"#overview":"ti ti-layout-dashboard","#professionals":"ti ti-users","#inquiries":"ti ti-inbox","#projects":"ti ti-building-community","#work-teams":"ti ti-users-group","#work-tasks":"ti ti-list-check","#team":"ti ti-shield-check","#reviews":"ti ti-star","#customers":"ti ti-address-book","#project-costs":"ti ti-calculator","#complaints":"ti ti-alert-triangle","#activity":"ti ti-activity","#operations":"ti ti-apps"};
+  document.querySelectorAll(".admin-nav a[href^='#']").forEach(link=>{const icon=navIcons[link.getAttribute("href")];if(icon){const node=document.createElement("i");node.className=icon+" admin-nav-icon";node.setAttribute("aria-hidden","true");link.prepend(node);}});
+  if(window.lucide?.createIcons)window.lucide.createIcons();
   client.auth.getSession().then(({data})=>checkAdmin(data.session));
   client.auth.onAuthStateChange((_event,session)=>checkAdmin(session));
 })();
