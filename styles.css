@@ -458,3 +458,22 @@ body{background:#07170f;color:#f5f7f1}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Sistema visual partilhado ATER — componentes e acessibilidade */
+:root{--ater-radius:12px;--ater-shadow:0 12px 34px rgba(23,37,31,.08);--ater-focus:0 0 0 3px rgba(197,214,107,.35)}
+:where(button,input,select,textarea,a){-webkit-tap-highlight-color:transparent}
+:where(button,input,select,textarea):focus-visible,:where(a):focus-visible{outline:2px solid #829747;outline-offset:3px;box-shadow:var(--ater-focus)}
+:where(input,select,textarea){border-radius:8px;min-height:44px}
+:where(textarea){min-height:110px;line-height:1.6}
+:where(button,.button){border-radius:8px;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+:where(button,.button):disabled{opacity:.58;cursor:not-allowed;transform:none}
+:where(.container){width:min(1160px,calc(100% - 40px))}
+:where(.panel,.card,.register-form,.cv-panel,.cv-sheet){border-radius:var(--ater-radius)}
+:where(.register-form,.cv-panel){box-shadow:var(--ater-shadow)}
+:where(.register-form input,.register-form select,.register-form textarea,.cv-panel input,.cv-panel select,.cv-panel textarea){border-radius:8px;transition:border-color .18s,box-shadow .18s}
+:where(.register-form input:focus,.register-form select:focus,.register-form textarea:focus,.cv-panel input:focus,.cv-panel select:focus,.cv-panel textarea:focus){outline:0;border-color:#91a64b;box-shadow:var(--ater-focus)}
+:where(.register-form button,.cv-actions .button){min-height:46px;border-radius:8px}
+:where(.register-message,#cv-status,[role=status],[aria-live=polite]){overflow-wrap:anywhere}
+@media(max-width:600px){.container{width:min(100% - 32px,1160px)}.section-pad{padding:72px 0}.hero{min-height:640px}.hero-content{padding-top:90px}.hero-actions{align-items:stretch;flex-wrap:wrap;gap:14px}.hero-actions .button{min-height:48px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
