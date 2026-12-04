@@ -124,3 +124,24 @@ button:focus-visible,a:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(145,166
 .analytics-chart{height:245px;position:relative}
 .admin-nav-icon{font-size:15px;vertical-align:-2px;margin-right:6px;color:#78894a}
 @media(max-width:760px){.analytics-grid{grid-template-columns:1fr}.analytics-chart{height:220px}.analytics-live{align-self:flex-start}}
+
+
+/* Acabamento visual unificado do painel ATER */
+:root{--admin-radius:12px;--admin-shadow:0 10px 30px rgba(23,37,31,.06)}
+.shell{max-width:1240px;padding:24px clamp(16px,3vw,34px) 48px}
+.login-card,.stats article,.panel,.analytics-card{border-radius:var(--admin-radius);box-shadow:var(--admin-shadow)}
+.topbar{gap:16px}.brand{min-width:0}.brand b{letter-spacing:2px}
+.admin-nav{gap:7px;padding:12px 0;background:rgba(233,236,228,.96);backdrop-filter:blur(10px)}
+.admin-nav a{border-radius:8px;padding:10px 13px;transition:background .18s,border-color .18s,transform .18s}
+.admin-nav a:hover{border-color:#a8b77a;transform:translateY(-1px)}
+.stats article{padding:20px 22px;border-color:#e0e5dc}.stats strong{font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.panel{padding:clamp(16px,2vw,24px);border-color:#e0e5dc}
+.panel-head{gap:16px;flex-wrap:wrap}.panel-head h2{letter-spacing:-.5px}
+.table-wrap{border:1px solid #e5e9e1;border-radius:10px}table{min-width:620px}th{background:#f7f8f4;position:sticky;top:0}td{line-height:1.5}tbody tr:hover{background:#fafbf8}
+input,select,textarea{border-radius:8px;min-height:43px}textarea{line-height:1.6}
+.primary,.ghost{border-radius:8px;min-height:42px;transition:transform .18s,box-shadow .18s,background .18s}
+.primary:hover,.ghost:hover{transform:translateY(-1px)}
+.primary:focus-visible,.ghost:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.admin-nav a:focus-visible{outline:2px solid #829747;outline-offset:2px}
+.notice{padding:12px 14px;background:#f5f7ef;border-left:3px solid #9cad56;border-radius:0 8px 8px 0}
+#dashboard-message{position:sticky;bottom:12px;z-index:8;max-width:100%;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:var(--admin-shadow)}
+@media(max-width:650px){.shell{padding:14px 12px 32px}.topbar{align-items:flex-start}.welcome{flex-direction:column}.welcome .ghost{width:100%}.panel{margin:12px 0}.admin-nav{gap:6px}.admin-nav a{font-size:11px;padding:9px 10px}.stats article{padding:16px}.stats strong{font-size:28px}}
