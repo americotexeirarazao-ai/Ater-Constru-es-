@@ -109,3 +109,18 @@ button:focus-visible,a:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(145,166
   th,td{padding:11px 9px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Analytics dashboard */
+.analytics-panel{overflow:hidden}
+.analytics-panel .muted{margin:5px 0 0}
+.analytics-live{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border-radius:999px;background:#f1f5e7;color:#52652e;font-size:11px;font-weight:700}
+.analytics-live i{width:7px;height:7px;border-radius:50%;background:#7e9b3e;box-shadow:0 0 0 4px rgba(126,155,62,.12)}
+.analytics-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:14px;margin-top:18px}
+.analytics-card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcf9}
+.analytics-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.analytics-card-head h3{margin:0;font-size:14px}
+.analytics-card-head span{font-size:10px;color:var(--muted);font-weight:700}
+.analytics-chart{height:245px;position:relative}
+.admin-nav-icon{font-size:15px;vertical-align:-2px;margin-right:6px;color:#78894a}
+@media(max-width:760px){.analytics-grid{grid-template-columns:1fr}.analytics-chart{height:220px}.analytics-live{align-self:flex-start}}
