@@ -185,6 +185,8 @@ if (publicProfessionalsList) {
         data.forEach(person => {
           const card = document.createElement("article");
           card.className = "professional-public-card";
+          card.dataset.specialty = person.specialty || "";
+          card.dataset.search = [person.full_name,person.headline,person.specialty,person.zone,person.neighborhood,person.description,person.skills,person.work_experience,person.languages].filter(Boolean).join(" ").toLocaleLowerCase("pt");
           const identity = document.createElement("div");
           identity.className = "professional-card-identity";
           if (person.profile_photo_url && /^https:\/\//i.test(person.profile_photo_url)) {
@@ -243,6 +245,41 @@ if (publicProfessionalsList) {
   }
 }
 
+
+// Pesquisa e filtros do directório público de profissionais.
+const professionalSearch=document.querySelector("#professional-search");
+const professionalFilters=document.querySelector("#professional-filters");
+if(publicProfessionalsList&&professionalFilters){
+  let activeProfessionalFilter="all";
+  const normalizeText=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt");
+  const applyProfessionalFilters=()=>{
+    const query=normalizeText(professionalSearch?.value||"").trim();
+    const filter=normalizeText(activeProfessionalFilter);
+    let visible=0;
+    publicProfessionalsList.querySelectorAll(".professional-public-card").forEach(card=>{
+      const specialty=normalizeText(card.dataset.specialty);
+      const categoryMatch=filter==="all"||specialty.includes(filter)||(filter==="construcao civil"&&specialty.includes("construcao"))||(filter==="pintura"&&specialty.includes("acabamento"));
+      const searchMatch=!query||normalizeText(card.dataset.search).includes(query);
+      card.hidden=!(categoryMatch&&searchMatch);
+      if(!card.hidden)visible++;
+    });
+    let empty=publicProfessionalsList.querySelector(".directory-filter-empty");
+    if(!empty){empty=document.createElement("p");empty.className="directory-status directory-filter-empty";empty.textContent="Não foram encontrados profissionais para estes filtros.";publicProfessionalsList.append(empty);}
+    empty.hidden=visible>0||!publicProfessionalsList.querySelector(".professional-public-card");
+  };
+  professionalSearch?.addEventListener("input",applyProfessionalFilters);
+  professionalFilters.querySelectorAll("[data-professional-filter]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      activeProfessionalFilter=button.dataset.professionalFilter||"all";
+      professionalFilters.querySelectorAll("[data-professional-filter]").forEach(item=>{
+        const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active));
+      });
+      applyProfessionalFilters();
+    });
+  });
+  const directoryObserver=new MutationObserver(applyProfessionalFilters);
+  directoryObserver.observe(publicProfessionalsList,{childList:true});
+}
 
 // Portefólio público: projectos publicados e respectivas galerias.
 const publicProjects=document.querySelector("#public-projects-grid");
