@@ -413,3 +413,48 @@ body{background:#07170f;color:#f5f7f1}
 
 /* Grelha de serviços principais: seis áreas visíveis no ecrã inicial. */
 @media(min-width:851px){.platform-services .service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* ATER UI refresh · shared public interface */
+:root{
+  --ater-radius:16px;
+  --ater-radius-sm:10px;
+  --ater-shadow:0 14px 40px rgba(12,30,20,.09);
+  --ater-focus:0 0 0 3px rgba(197,214,107,.35);
+}
+:where(button,a,input,select,textarea):focus-visible{outline:0;box-shadow:var(--ater-focus)}
+:where(.button,.nav-cta,.nav-join,.nav-cv,.service-card,.project-card,.professional-card,.contact-card){
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease;
+}
+:where(.button,.nav-cta,.nav-join,.nav-cv){border-radius:999px}
+:where(.button-primary,.nav-join){font-weight:800;letter-spacing:.01em}
+:where(input,select,textarea){border-radius:var(--ater-radius-sm);min-height:44px}
+:where(textarea){line-height:1.65}
+:where(.service-card,.project-card,.professional-card,.contact-card,.register-form,.cv-panel,.cv-sheet){
+  border-radius:var(--ater-radius);
+}
+:where(.service-card,.project-card,.professional-card):hover{
+  transform:translateY(-3px);
+  box-shadow:var(--ater-shadow);
+}
+:where(.register-form,.cv-panel,.cv-sheet){
+  box-shadow:0 12px 36px rgba(12,30,20,.06);
+}
+:where(.register-form button,.cv-actions button){border-radius:999px;min-height:46px}
+:where(.register-form input,.register-form select,.register-form textarea,.cv-panel input,.cv-panel textarea){
+  border-radius:10px;transition:border-color .18s ease,box-shadow .18s ease;
+}
+:where(.register-form input:focus,.register-form select:focus,.register-form textarea:focus,.cv-panel input:focus,.cv-panel textarea:focus){
+  outline:0;border-color:#91a64b;box-shadow:0 0 0 3px rgba(145,166,75,.16);
+}
+:where(.register-form label,.cv-panel label){line-height:1.5}
+:where(.register-message,.small-note,.field-help){overflow-wrap:anywhere}
+@media(max-width:760px){
+  .container{width:min(100% - 32px,1160px)}
+  .section-pad{padding:76px 0}
+  .hero{min-height:650px}
+  .hero-actions{flex-wrap:wrap;gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
