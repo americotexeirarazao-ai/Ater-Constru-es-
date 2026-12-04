@@ -2,8 +2,8 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17251f">
-<title>Administração | ATER Construção e Serviços</title><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="admin.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../supabase-config.js"></script><script src="admin.js" defer></script>
+<title>Administração | ATER Construção e Serviços</title><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"><link rel="stylesheet" href="admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../supabase-config.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script><script src="https://unpkg.com/lucide@latest" defer></script><script src="admin.js" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -16,6 +16,13 @@
     <div class="welcome"><div><p class="eyebrow">VISÃO GERAL</p><h1>Painel de gestão</h1><p class="muted">Pedidos e projetos da ATER Construção e Serviços.</p></div><button class="ghost" id="logout">Terminar sessão</button></div>
     <nav class="admin-nav" aria-label="Navegação administrativa"><a href="#overview">Visão geral</a><a href="#professionals">Profissionais</a><a href="../profissionais.html">Directório público</a><a href="#inquiries">Pedidos</a><a href="#projects">Projectos</a><a href="#work-teams">Equipas de obra</a><a href="#work-tasks">Tarefas</a><a href="#team">Administração</a><a href="#reviews">Avaliações</a><a href="#customers">Clientes</a><a href="#project-costs">Custos de projectos</a><a href="#complaints">Ocorrências</a><a href="#activity">Actividade</a><a href="#operations">Outras áreas</a></nav>
     <div class="stats" id="overview"><article><span>Pedidos recebidos</span><strong id="total-inquiries">—</strong></article><article><span>Novos pedidos</span><strong id="new-inquiries">—</strong></article><article><span>Projetos publicados</span><strong id="total-projects">—</strong></article><article><span>Inscrições profissionais</span><strong id="total-professionals">—</strong></article></div>
+    <section class="panel analytics-panel" aria-label="Indicadores da ATER">
+      <div class="panel-head"><div><p class="eyebrow">INDICADORES</p><h2>Resumo operacional</h2><p class="muted">Distribuição dos pedidos e situação das inscrições profissionais.</p></div><span class="analytics-live"><i></i> Dados do painel</span></div>
+      <div class="analytics-grid">
+        <article class="analytics-card"><div class="analytics-card-head"><h3>Pedidos por estado</h3><span>Pedidos</span></div><div class="analytics-chart"><canvas id="inquiries-chart" role="img" aria-label="Gráfico de pedidos por estado"></canvas></div></article>
+        <article class="analytics-card"><div class="analytics-card-head"><h3>Profissionais</h3><span>Inscrições</span></div><div class="analytics-chart"><canvas id="professionals-chart" role="img" aria-label="Gráfico de estado das inscrições profissionais"></canvas></div></article>
+      </div>
+    </section>
     <section class="panel" id="inquiries"><div class="panel-head"><div><p class="eyebrow">CONTACTOS</p><h2>Pedidos de orçamento</h2></div><button class="ghost" id="refresh">Atualizar</button></div><div class="inquiry-tools"><input id="inquiry-search" type="search" placeholder="Pesquisar nome, telefone, serviço ou zona…" aria-label="Pesquisar pedidos"><select id="inquiry-status-filter" aria-label="Filtrar pedidos por estado"><option value="all">Todos os estados</option><option value="novo">Novos</option><option value="em_analise">Em análise</option><option value="respondido">Respondidos</option><option value="arquivado">Arquivados</option></select></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Serviço</th><th>Localização</th><th>Data</th><th>Estado</th><th>Contacto</th><th>Detalhes / gestão</th></tr></thead><tbody id="inquiries-list"><tr><td colspan="7">A carregar…</td></tr></tbody></table></div></section>
     <section class="panel" id="projects"><div class="panel-head"><div><p class="eyebrow">PORTFÓLIO</p><h2>Projetos</h2></div></div><form id="project-form" class="project-form admin-data-form">
 <label class="admin-field"><span>Título do projecto *</span><input name="title" required minlength="2" maxlength="160" placeholder="Ex.: Remodelação de cozinha"></label>
