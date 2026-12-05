@@ -41,6 +41,8 @@ Este registo complementa o [dossier do projecto](PROJECTO-ATER.md). Resume alter
 
 | `44db4878cbf12b0da9ce29a4ebbe7b7e775973e2` | Administração | Navegação horizontal por deslize, tabelas com deslocamento próprio e ajustes de cabeçalhos e mensagens em ecrãs pequenos. |
 
+| `d5042357316d5e28fbfe9ecfb986dd99827be158` | Administração | Mensagens de erro traduzidas para orientações práticas sobre permissões/RLS, tabelas ou colunas em falta, duplicados, relações, ligação e sessão expirada. |
+
 ## Regras de manutenção
 
 - Trabalhar e confirmar alterações na branch `main`.
