@@ -80,9 +80,16 @@
     const data=new FormData(form),record={full_name:get("full_name"),email:get("email")||null,phone:get("phone"),specialty:get("specialty"),years_experience:get("years_experience"),description:get("description"),zone:get("zone"),neighborhood:get("neighborhood"),availability:get("availability"),work_mode:get("work_mode"),photos_status:get("photos_status"),languages:get("languages"),certifications:get("certifications"),headline:get("headline"),skills:get("skills"),work_experience:get("work_experience"),education:get("education"),portfolio_url:get("portfolio_url")||null,linkedin_url:get("linkedin_url")||null,consent_data:data.get("consent_data")==="on",consent_contact_public:data.get("consent_contact_public")==="true",consent_photo_public:data.get("consent_photo_public")==="true",status:"pending"};
     const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent="A enviar inscrição…";message.classList.remove("error");message.textContent="A guardar a inscrição…";
     try{
-      const file=photo.files[0];if(file){const path=crypto.randomUUID()+"."+({"image/jpeg":"jpg","image/png":"png","image/webp":"webp"})[file.type];const uploaded=await db.storage.from("ater-professional-photos").upload(path,file,{upsert:false,contentType:file.type});if(uploaded.error)throw uploaded.error;record.profile_photo_url=db.storage.from("ater-professional-photos").getPublicUrl(path).data.publicUrl;}else if(get("profile_photo_url")){const candidate=get("profile_photo_url");if(!/^https:\/\//i.test(candidate))throw new Error("Use um URL HTTPS para a fotografia.");record.profile_photo_url=candidate;}
+      const file=photo.files[0];if(file){
+        const siteKey=window.ATER_TURNSTILE_SITE_KEY;
+        const captchaToken=window.turnstile?.getResponse?.(window.ATER_TURNSTILE_WIDGET_ID);
+        if(!siteKey||siteKey.includes("CONFIGURE")||!captchaToken)throw new Error("Para proteger o envio de fotografias, a verificação de segurança ainda precisa de ser configurada. Pode enviar a inscrição sem fotografia ou tentar mais tarde.");
+        const uploadData=new FormData();uploadData.append("file",file);uploadData.append("turnstile_token",captchaToken);
+        const response=await fetch(window.ATER_SUPABASE_URL+"/functions/v1/upload-professional-photo",{method:"POST",headers:{apikey:window.ATER_SUPABASE_ANON_KEY,Authorization:"Bearer "+window.ATER_SUPABASE_ANON_KEY},body:uploadData});
+        const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||"O envio protegido da fotografia falhou.");record.profile_photo_url=payload.publicUrl;
+      }else if(get("profile_photo_url")){const candidate=get("profile_photo_url");if(!/^https:\/\//i.test(candidate))throw new Error("Use um URL HTTPS para a fotografia.");record.profile_photo_url=candidate;}
       const result=await db.from("professionals").insert(record);if(result.error)throw result.error;
-      form.reset();photoUrl="";preview.hidden=true;cv.hidden=true;progress();if(count)count.textContent="0";message.textContent="Inscrição recebida. Ficou pendente de análise pela ATER.";
+      form.reset();photoUrl="";preview.hidden=true;cv.hidden=true;if(window.turnstile&&window.ATER_TURNSTILE_WIDGET_ID!==null)window.turnstile.reset(window.ATER_TURNSTILE_WIDGET_ID);progress();if(count)count.textContent="0";message.textContent="Inscrição recebida. Ficou pendente de análise pela ATER.";
     }catch(error){console.error(error);message.classList.add("error");const code=error?.code ? " (código "+error.code+")" : "";
       const detail=String(error?.message||"").trim();
       let friendly="Não foi possível guardar a inscrição.";
