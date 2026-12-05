@@ -35,6 +35,10 @@ Este registo complementa o [dossier do projecto](PROJECTO-ATER.md). Resume alter
 | `14000a97b7c7b37fe58c3cd692c50be6dbaa7328` | Administração | Consultas de profissionais e pedidos passam a carregar em blocos paginados, removendo os limites fixos de 200 e 100 registos. |
 | `9c41ac438b1cb1fca0a5b194db024f1f609f93d5` | PWA | Actualização da cache para v33. |
 
+| `f94f0fd8f13e5b8573b0e61046313edff71604ed` | Administração | Paginação também aplicada a clientes, pedidos associados, avaliações, ocorrências, custos e actividade. |
+| `c85f18355fb3fefa3a5b9fbb95a2d1c8667bae0d` | Administração | Paginação aplicada a equipas, membros de equipas, profissionais aprovados, tarefas e listas de projectos. |
+| `7808f50d66c6346f15e3d311588f6498b96a1250` | Administração | Históricos individuais de profissionais e clientes passam a carregar em blocos, sem limite fixo. |
+
 ## Regras de manutenção
 
 - Trabalhar e confirmar alterações na branch `main`.
