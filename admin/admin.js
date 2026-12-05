@@ -525,7 +525,7 @@
     const projectSelect=document.querySelector("#cost-project");
     const [projects,costs]=await Promise.all([
       client.from("projects").select("id,title").order("created_at",{ascending:false}),
-      client.from("project_cost_items").select("id,project_id,category,description,quantity,unit,estimated_unit_cost,actual_total,projects(title),created_at").order("created_at",{ascending:false})
+      fetchAllRows(client.from("project_cost_items").select("id,project_id,category,description,quantity,unit,estimated_unit_cost,actual_total,projects(title),created_at").order("created_at",{ascending:false}),200)
     ]);
     if(projects.error||costs.error){body.innerHTML='<tr><td colspan="7">Não foi possível carregar custos. Confirme a migração SQL e as permissões.</td></tr>';message(dashboardMessage,errorText("Custos de projectos",projects.error||costs.error));return;}
     if(projectSelect){const previous=projectSelect.value;projectSelect.replaceChildren(new Option("Seleccione um projecto",""));(projects.data||[]).forEach(p=>projectSelect.add(new Option(p.title,p.id)));if(previous)projectSelect.value=previous;}
@@ -565,10 +565,10 @@
   async function loadComplaints(){
     const body=document.querySelector("#complaints-list");if(!body)return;
     const [items,customers,pros,projects]=await Promise.all([
-      client.from("complaints").select("id,subject,description,status,priority,resolution_notes,created_at,updated_at,customer:customers(full_name,phone),professional:professionals(full_name,code),project:projects(title)").order("created_at",{ascending:false}).limit(300),
-      client.from("customers").select("id,full_name,phone").order("full_name").limit(500),
-      client.from("professionals").select("id,full_name,code").order("full_name").limit(500),
-      client.from("projects").select("id,title").order("created_at",{ascending:false}).limit(300)
+      fetchAllRows(client.from("complaints").select("id,subject,description,status,priority,resolution_notes,created_at,updated_at,customer:customers(full_name,phone),professional:professionals(full_name,code),project:projects(title)").order("created_at",{ascending:false}),200),
+      fetchAllRows(client.from("customers").select("id,full_name,phone").order("full_name"),200),
+      fetchAllRows(client.from("professionals").select("id,full_name,code").order("full_name"),200),
+      fetchAllRows(client.from("projects").select("id,title").order("created_at",{ascending:false}),200)
     ]);
     body.replaceChildren();
     if(items.error){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=errorText("Ocorrências",items.error);tr.append(td);body.append(tr);return;}
@@ -613,7 +613,7 @@
   });
   async function loadActivity(){
     const body=document.querySelector("#activity-list");if(!body)return;
-    const {data,error}=await client.from("ater_admin_activity").select("id,actor_id,action,entity_type,entity_id,details,created_at").order("created_at",{ascending:false}).limit(100);
+    const {data,error}=await fetchAllRows(client.from("ater_admin_activity").select("id,actor_id,action,entity_type,entity_id,details,created_at").order("created_at",{ascending:false}),100);
     body.replaceChildren();
     if(error){body.textContent=errorText("Histórico de actividade",error);return;}
     if(!data.length){body.textContent="Ainda não existem registos automáticos de actividade.";return;}
@@ -633,8 +633,8 @@
   async function loadCustomers(){
     const body=document.querySelector("#customers-list");if(!body)return;
     const [customers,inquiries]=await Promise.all([
-      client.from("customers").select("id,full_name,phone,email,location,notes,created_at,updated_at").order("created_at",{ascending:false}).limit(500),
-      client.from("inquiries").select("id,customer_id,name,phone,service,location,status,created_at").order("created_at",{ascending:false}).limit(1000)
+      fetchAllRows(client.from("customers").select("id,full_name,phone,email,location,notes,created_at,updated_at").order("created_at",{ascending:false}),200),
+      fetchAllRows(client.from("inquiries").select("id,customer_id,name,phone,service,location,status,created_at").order("created_at",{ascending:false}),200)
     ]);
     body.replaceChildren();
     if(customers.error){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=errorText("Clientes",customers.error);tr.append(td);body.append(tr);return;}
@@ -713,9 +713,9 @@
   }
   async function loadReviews(){
     const [reviews,pros,inq]=await Promise.all([
-      client.from("reviews").select("id,reviewer_name,rating,comment,status,created_at,professional:professionals(full_name,code)").order("created_at",{ascending:false}).limit(100),
-      client.from("professionals").select("id,full_name,code").in("status",["approved","unavailable"]).order("full_name"),
-      client.from("inquiries").select("id,name,service,created_at").order("created_at",{ascending:false}).limit(100)
+      fetchAllRows(client.from("reviews").select("id,reviewer_name,rating,comment,status,created_at,professional:professionals(full_name,code)").order("created_at",{ascending:false}),100),
+      fetchAllRows(client.from("professionals").select("id,full_name,code").in("status",["approved","unavailable"]).order("full_name"),200),
+      fetchAllRows(client.from("inquiries").select("id,name,service,created_at").order("created_at",{ascending:false}),100)
     ]);
     if(reviews.error){const body=document.querySelector("#reviews-list");if(body){body.replaceChildren();const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=errorText("Avaliações",reviews.error);tr.append(td);body.append(tr);}reviewsCache=[];}
     else {reviewsCache=reviews.data||[];renderReviews();}
