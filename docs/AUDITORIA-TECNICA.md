@@ -55,6 +55,13 @@ Ainda é necessário testar:
 - convite, submissão e moderação de avaliações;
 - instalação e actualização PWA em Android.
 
+ 
+### 6. Informação pública de privacidade e condições de utilização
+
+Os formulários incluem consentimentos, e a documentação interna descreve a utilização dos dados. Contudo, a navegação pública não contém ainda uma página autónoma de aviso de privacidade nem condições de utilização acessíveis a partir do rodapé.
+
+**Acção:** preparar e publicar esses textos depois de confirmar a identificação/contacto do responsável pela ATER, os prazos de conservação, o procedimento para pedidos de acesso/correcção/apagamento e os canais de contacto. Não inventar dados de contacto nem afirmar conformidade legal sem revisão adequada.
+
 ## Plano de correcção por prioridade
 
 | Prioridade | Trabalho |
