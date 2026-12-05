@@ -264,7 +264,20 @@ if(publicProfessionalsList&&professionalFilters){
     const allCards=publicProfessionalsList.querySelectorAll(".professional-public-card");
     allCards.forEach(card=>{
       const specialty=normalizeText(card.dataset.specialty);
-      const categoryMatch=filter==="all"||specialty.includes(filter)||(filter==="construcao civil"&&specialty.includes("construcao"))||(filter==="pintura"&&specialty.includes("acabamento"));
+      const searchable=normalizeText(card.dataset.search);
+      const categoryTerms={
+        "construcao civil":["construcao","pedreiro","alvenaria"],
+        "montagem de tijoleiras":["tijoleira","azulejo","revestimento","pavimento"],
+        "pintura":["pintura","pintor","acabamento"],
+        "canalizacao":["canalizacao","canalizador","tubagem"],
+        "electricidade":["electricidade","eletricidade","electricista","eletricista"],
+        "reconstrucao":["reconstrucao","remodelacao","reabilitacao"],
+        "limpeza":["limpeza","limpador"],
+        "drenagem":["drenagem","dreno","esgoto","escoamento"],
+        "planeamento":["planeamento","planejamento","projecto de construcao","projeto de construcao"]
+      };
+      const terms=categoryTerms[filter]||[filter];
+      const categoryMatch=filter==="all"||terms.some(term=>specialty.includes(term)||searchable.includes(term));
       const searchMatch=!query||normalizeText(card.dataset.search).includes(query);
       card.hidden=!(categoryMatch&&searchMatch);
       if(!card.hidden)visible++;
