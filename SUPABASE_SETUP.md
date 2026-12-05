@@ -59,11 +59,30 @@ Um profissional só aparece no directório quando:
 
 A fotografia só aparece quando também autorizou a divulgação da fotografia (`consent_photo_public = true`). Aprovar o perfil não substitui nem altera os consentimentos. Se um perfil aprovado não aparece, confirme primeiro estes três valores no painel/Supabase.
 
-## 5. Armazenamento de fotografias
+## 5. Segurança do envio público de fotografias
+
+O envio de fotografias de profissionais foi separado do acesso directo ao Storage. A migração `professional-photo-upload-security.sql` remove a política antiga de upload público directo, mantém o bucket com limite de 3 MB e cria um limitador por hash de IP (máximo de 3 envios por hora). A Edge Function `upload-professional-photo` valida o desafio Cloudflare Turnstile, a origem do site, o tamanho, o MIME e a assinatura real do ficheiro antes de guardar a imagem com credenciais apenas do servidor.
+
+**Activação obrigatória antes de aceitar fotografias:**
+
+1. Criar um widget no [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile), autorizando o hostname `americotexeirarazao-ai.github.io`.
+2. Copiar a **Site Key** pública para `ATER_TURNSTILE_SITE_KEY` em `supabase-config.js`. A chave pública pode estar no site.
+3. Guardar a **Secret Key** apenas nos secrets do Supabase, nunca no GitHub nem no JavaScript:
+   - `TURNSTILE_SECRET_KEY` = secret key do Turnstile.
+   - `TURNSTILE_EXPECTED_HOSTNAME` = `americotexeirarazao-ai.github.io`.
+   - `UPLOAD_IP_HASH_SECRET` = segredo aleatório longo, diferente das outras chaves.
+4. No Supabase, executar `supabase/professional-photo-upload-security.sql` depois de `professionals-profile-cv.sql`.
+5. Publicar a função a partir da raiz do repositório com Supabase CLI: `supabase functions deploy upload-professional-photo --project-ref neqkpdgcmjxqmvriiyag`. O ficheiro `supabase/config.toml` desactiva a verificação JWT automática só para esta função; a função valida origem, Turnstile e limites próprios.
+6. Configurar os secrets no painel **Edge Functions → Secrets** ou com Supabase CLI. Com CLI, usar `supabase secrets set TURNSTILE_SECRET_KEY=... TURNSTILE_EXPECTED_HOSTNAME=americotexeirarazao-ai.github.io UPLOAD_IP_HASH_SECRET=...` (não colocar valores reais em commits, mensagens ou capturas de ecrã).
+7. Testar: upload válido; ficheiro falso renomeado para JPG; ficheiro acima de 3 MB; token Turnstile inválido; quarto envio no mesmo período; e inscrição sem fotografia.
+
+Até concluir estes passos, a inscrição sem fotografia continua disponível, mas o envio de fotografia fica bloqueado de propósito. Não reactivar a política antiga de upload público.
+
+## 6. Armazenamento de fotografias
 
 As migrações de perfil e galeria configuram os buckets usados pela aplicação. Antes de divulgar o registo em grande escala, reveja as políticas de upload, limites de tamanho e tipos MIME, e teste o envio com uma conta visitante e com uma conta autorizada.
 
-## 6. Diagnóstico do estado das migrações
+## 7. Diagnóstico do estado das migrações
 
 Depois de executar as migrações, abra o ficheiro [supabase/ater-validation.sql](supabase/ater-validation.sql), copie todo o conteúdo para o SQL Editor e execute. É um diagnóstico **somente de leitura**: não cria, apaga nem altera tabelas ou dados.
 
@@ -74,7 +93,7 @@ Interprete os resultados assim:
 
 Se aparecer `FALTA` ou `ATENÇÃO`, não tente corrigir às cegas nem desactive RLS. Envie os resultados para revisão e confirme primeiro quais migrações já foram executadas. O diagnóstico confirma a estrutura, mas não substitui testes de acesso com contas anónimas, administrador e membros de equipa.
 
-## 7. Segurança e validação
+## 8. Segurança e validação
 
 - Mantenha Row Level Security (RLS) activa nas tabelas com dados pessoais ou operacionais.
 - Nunca exponha a chave `service_role`.
