@@ -1,0 +1,2 @@
+[functions.upload-professional-photo]
+verify_jwt = false
