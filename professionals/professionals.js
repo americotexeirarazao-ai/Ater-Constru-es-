@@ -10,8 +10,49 @@
   const photo=document.querySelector("#profile_photo"),preview=document.querySelector("#photo-preview"),photoImg=document.querySelector("#photo-preview-image");
   let photoUrl="";
   const photoUrlInput=document.querySelector("#profile_photo_url");
-  photoUrlInput?.addEventListener("input",()=>{const value=photoUrlInput.value.trim();if(value){photoUrl=value;photoImg.src=value;preview.hidden=false;}else if(!photo.files?.length){photoUrl="";preview.hidden=true;}});
-  photo?.addEventListener("change",()=>{const file=photo.files[0];if(!file){preview.hidden=true;photoUrl="";return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>3*1024*1024){photo.value="";message.textContent="A fotografia deve ser JPG, PNG ou WEBP até 3 MB.";message.classList.add("error");return;}const reader=new FileReader();reader.onload=()=>{photoUrl=String(reader.result);photoImg.src=photoUrl;preview.hidden=false;};reader.readAsDataURL(file);});
+  const validatePhotoUrl=()=>{
+    const value=photoUrlInput.value.trim();
+    if(!value){photoUrlInput.setCustomValidity("");return true;}
+    let valid=false;
+    try{valid=new URL(value).protocol==="https:";}catch{}
+    photoUrlInput.setCustomValidity(valid?"":"A fotografia deve usar um endereço HTTPS válido.");
+    return valid;
+  };
+  photoUrlInput?.addEventListener("input",()=>{
+    const value=photoUrlInput.value.trim();
+    if(value){
+      if(photo?.files?.length)photo.value="";
+      validatePhotoUrl();
+      photoUrl=value;
+      photoImg.src=value;
+      preview.hidden=false;
+    }else{
+      validatePhotoUrl();
+      photoUrl="";
+      preview.hidden=true;
+      photoImg.removeAttribute("src");
+    }
+    message.classList.remove("error");
+  });
+  photo?.addEventListener("change",()=>{
+    const file=photo.files[0];
+    if(!file){photoUrl="";preview.hidden=true;photoImg.removeAttribute("src");return;}
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>3*1024*1024){
+      photo.value="";
+      photoUrl="";
+      preview.hidden=true;
+      photoImg.removeAttribute("src");
+      message.textContent="A fotografia deve ser JPG, PNG ou WEBP até 3 MB.";
+      message.classList.add("error");
+      return;
+    }
+    if(photoUrlInput){photoUrlInput.value="";photoUrlInput.setCustomValidity("");}
+    const reader=new FileReader();
+    reader.onload=()=>{photoUrl=String(reader.result);photoImg.src=photoUrl;preview.hidden=false;};
+    reader.onerror=()=>{photo.value="";photoUrl="";preview.hidden=true;message.textContent="Não foi possível ler a fotografia. Tente novamente.";message.classList.add("error");};
+    reader.readAsDataURL(file);
+    message.classList.remove("error");
+  });
   const get=n=>String(new FormData(form).get(n)||"").trim();
   const escape=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const safeExternalLink=value=>{try{const url=new URL(value);return url.protocol==="https:"?url.href:"";}catch{return "";}};
@@ -34,7 +75,7 @@
   document.querySelector("#preview-cv").addEventListener("click",showCv);
   document.querySelector("#download-cv").addEventListener("click",()=>{if(showCv())window.print();});
   form.addEventListener("submit",async event=>{
-    event.preventDefault();if(!form.reportValidity()){message.classList.add("error");message.textContent="Verifique os campos obrigatórios.";return;}
+    event.preventDefault();if(!validatePhotoUrl()||!form.reportValidity()){message.classList.add("error");message.textContent="Verifique os campos obrigatórios e confirme que a fotografia usa um URL HTTPS válido.";return;}
     if(!db){message.classList.add("error");message.textContent="Execute a migração professionals-profile-cv.sql no Supabase antes de enviar.";return;}
     const data=new FormData(form),record={full_name:get("full_name"),email:get("email")||null,phone:get("phone"),specialty:get("specialty"),years_experience:get("years_experience"),description:get("description"),zone:get("zone"),neighborhood:get("neighborhood"),availability:get("availability"),work_mode:get("work_mode"),photos_status:get("photos_status"),languages:get("languages"),certifications:get("certifications"),headline:get("headline"),skills:get("skills"),work_experience:get("work_experience"),education:get("education"),portfolio_url:get("portfolio_url")||null,linkedin_url:get("linkedin_url")||null,consent_data:data.get("consent_data")==="on",consent_contact_public:data.get("consent_contact_public")==="true",consent_photo_public:data.get("consent_photo_public")==="true",status:"pending"};
     const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent="A enviar inscrição…";message.classList.remove("error");message.textContent="A guardar a inscrição…";
