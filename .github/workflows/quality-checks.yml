@@ -21,6 +21,30 @@ jobs:
           done < <(find . -type f -name '*.js' -not -path './.git/*' -not -path './node_modules/*' | sort)
           test "$count" -gt 0
           echo "Validated $count JavaScript files."
+
+      - name: Check in-page navigation anchors
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          function walk(dir) {
+            return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+              const full = path.join(dir, entry.name);
+              return entry.isDirectory() ? walk(full) : [full];
+            });
+          }
+          const files = walk('.').filter(file => file.endsWith('.html'));
+          const errors = [];
+          for (const file of files) {
+            const html = fs.readFileSync(file, 'utf8');
+            const ids = new Set([...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]));
+            for (const match of html.matchAll(/\\bhref=["']#([^"']+)["']/g)) {
+              if (!ids.has(match[1])) errors.push(file + ': missing #' + match[1]);
+            }
+          }
+          if (errors.length) throw new Error(errors.join('\\n'));
+          console.log('Checked in-page anchors across ' + files.length + ' HTML files.');
+          NODE
       - name: Validate PWA manifest and app shell
         run: |
           node - <<'NODE'
