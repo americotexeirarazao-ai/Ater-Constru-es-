@@ -303,7 +303,7 @@
   }
   document.querySelector("#cancel-professional-edit")?.addEventListener("click",()=>{professionalForm.reset();professionalForm.hidden=true;});
   professionalForm?.addEventListener("submit",async event=>{
-    event.preventDefault();const f=event.currentTarget,d=new FormData(f),id=String(d.get("id")||"");
+    event.preventDefault();const f=event.currentTarget,submitButton=f.querySelector('button[type="submit"]');if(submitButton?.disabled)return;if(submitButton)submitButton.disabled=true;const d=new FormData(f),id=String(d.get("id")||"");
     const record={full_name:String(d.get("full_name")||"").trim(),phone:String(d.get("phone")||"").trim(),email:String(d.get("email")||"").trim()||null,specialty:String(d.get("specialty")||"").trim(),headline:String(d.get("headline")||"").trim(),zone:String(d.get("zone")||"").trim(),neighborhood:String(d.get("neighborhood")||"").trim(),years_experience:String(d.get("years_experience")||""),availability:String(d.get("availability")||""),work_mode:String(d.get("work_mode")||""),description:String(d.get("description")||""),skills:String(d.get("skills")||""),work_experience:String(d.get("work_experience")||""),education:String(d.get("education")||""),certifications:String(d.get("certifications")||""),languages:String(d.get("languages")||""),portfolio_url:String(d.get("portfolio_url")||"").trim()||null,linkedin_url:String(d.get("linkedin_url")||"").trim()||null};
     const file=d.get("profile_photo_file");
     try{
@@ -311,13 +311,13 @@
       else {const photoUrl=String(d.get("profile_photo_url")||"").trim();if(photoUrl){if(!/^https:\/\//i.test(photoUrl))throw new Error("Use um URL HTTPS para a fotografia.");record.profile_photo_url=photoUrl;}}
       const {error}=await client.from("professionals").update(record).eq("id",id);if(error)throw error;
       f.hidden=true;f.reset();message(dashboardMessage,"Perfil actualizado. As autorizações públicas originais foram preservadas.");await loadDashboard();
-    }catch(error){message(dashboardMessage,errorText("Não foi possível actualizar o perfil",error));}
+    }catch(error){message(dashboardMessage,errorText("Não foi possível actualizar o perfil",error));}finally{if(submitButton)submitButton.disabled=false;}
   });
   document.querySelector("#login-form").addEventListener("submit",async event=>{
-    event.preventDefault(); message(loginMessage,"A validar acesso…");
-    const {data,error}=await client.auth.signInWithPassword({email:document.querySelector("#email").value,password:document.querySelector("#password").value});
-    if(error){message(loginMessage,"Não foi possível iniciar sessão. Verifique as credenciais.");return;}
-    await checkAdmin(data.session);
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');if(button?.disabled)return;if(button)button.disabled=true;message(loginMessage,"A validar acesso…");
+    try{const {data,error}=await client.auth.signInWithPassword({email:document.querySelector("#email").value,password:document.querySelector("#password").value});
+    if(error)throw error;await checkAdmin(data.session);
+    }catch(error){message(loginMessage,errorText("Não foi possível iniciar sessão",error));}finally{if(button)button.disabled=false;}
   });
   document.querySelector("#logout").addEventListener("click",async()=>{await client.auth.signOut();await checkAdmin(null);});
   document.querySelector("#refresh").addEventListener("click",loadDashboard);
@@ -327,13 +327,12 @@
   document.querySelector("#professional-status-filter")?.addEventListener("change",applyProfessionalFilters);
   document.querySelector("#professional-availability-filter")?.addEventListener("change",applyProfessionalFilters);
   document.querySelector("#team-member-form")?.addEventListener("submit",async event=>{
-    event.preventDefault();
-    const form=event.currentTarget;const data=new FormData(form);
-    const record={user_id:String(data.get("user_id")||"").trim(),display_name:String(data.get("display_name")||"").trim(),role:String(data.get("role")||"operator"),active:true};
-    if(!/^[0-9a-f-]{36}$/i.test(record.user_id)){message(dashboardMessage,"Introduza um UUID válido, copiado do utilizador criado em Supabase Auth.");return;}
-    const {error}=await client.from("ater_admin_members").upsert(record,{onConflict:"user_id"});
-    if(error){message(dashboardMessage,errorText("Não foi possível adicionar membro",error));return;}
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');if(button?.disabled)return;if(button)button.disabled=true;
+    try{const data=new FormData(form);const record={user_id:String(data.get("user_id")||"").trim(),display_name:String(data.get("display_name")||"").trim(),role:String(data.get("role")||"operator"),active:true};
+    if(!/^[0-9a-f-]{36}$/i.test(record.user_id))throw new Error("Introduza um UUID válido, copiado do utilizador criado em Supabase Auth.");
+    const {error}=await client.from("ater_admin_members").upsert(record,{onConflict:"user_id"});if(error)throw error;
     form.reset();message(dashboardMessage,"Acesso da equipa actualizado.");await loadDashboard();
+    }catch(error){message(dashboardMessage,errorText("Não foi possível actualizar o acesso da equipa",error));}finally{if(button)button.disabled=false;}
   });
   const projectForm=document.querySelector("#project-form");
   const cancelProjectEdit=()=>{
@@ -700,13 +699,14 @@
   }
   const customerForm=document.querySelector("#customer-form");
   customerForm?.addEventListener("submit",async event=>{
-    event.preventDefault();const form=event.currentTarget,d=new FormData(form),id=String(d.get("id")||"");
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');if(button?.disabled)return;if(button)button.disabled=true;
+    try{const d=new FormData(form),id=String(d.get("id")||"");
     const record={full_name:String(d.get("full_name")||"").trim(),phone:String(d.get("phone")||"").trim(),email:String(d.get("email")||"").trim()||null,location:String(d.get("location")||"").trim(),notes:String(d.get("notes")||"").trim(),source:"admin"};
-    const result=id?await client.from("customers").update(record).eq("id",id).select("id").single():await client.from("customers").insert(record).select("id").single();
-    if(result.error){message(dashboardMessage,errorText("Não foi possível guardar cliente",result.error));return;}
+    const result=id?await client.from("customers").update(record).eq("id",id).select("id").single():await client.from("customers").insert(record).select("id").single();if(result.error)throw result.error;
     const customerId=result.data.id;
     const {error:linkError}=await client.from("inquiries").update({customer_id:customerId}).eq("phone",record.phone).is("customer_id",null);
     form.reset();message(dashboardMessage,linkError?"Cliente guardado; alguns pedidos não puderam ser associados automaticamente.":"Cliente guardado e pedidos com o mesmo telefone associados.");await loadCustomers();
+    }catch(error){message(dashboardMessage,errorText("Não foi possível guardar cliente",error));}finally{if(button)button.disabled=false;}
   });
   document.querySelector("#cancel-customer-edit")?.addEventListener("click",()=>customerForm?.reset());
   document.querySelector("#refresh-customers")?.addEventListener("click",loadCustomers);
