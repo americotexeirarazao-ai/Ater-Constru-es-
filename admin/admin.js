@@ -259,7 +259,7 @@
     detailPanel.append(grid);
     const workTitle=document.createElement("h4");workTitle.textContent="Histórico de trabalhos atribuídos directamente";detailPanel.append(workTitle);
     const workHistory=document.createElement("div");workHistory.className="admin-profile-history";workHistory.textContent="A carregar trabalhos…";detailPanel.append(workHistory);
-    const {data:workRows,error:workError}=await client.from("project_tasks").select("title,status,priority,due_date,created_at,project:projects(title,location),team:teams(name)").eq("assigned_professional_id",person.id).order("created_at",{ascending:false}).limit(100);
+    const {data:workRows,error:workError}=await fetchAllRows(client.from("project_tasks").select("title,status,priority,due_date,created_at,project:projects(title,location),team:teams(name)").eq("assigned_professional_id",person.id).order("created_at",{ascending:false}),100);
     workHistory.replaceChildren();
     if(workError){workHistory.textContent="Histórico de trabalhos indisponível. Confirme se a migração de atribuição individual foi executada."; }
     else if(!workRows?.length){workHistory.textContent="Ainda não existem etapas atribuídas directamente a este profissional."; }
@@ -268,7 +268,7 @@
     const history=document.createElement("div");history.className="admin-profile-history";history.textContent="A carregar histórico…";detailPanel.append(history);
     const close=document.createElement("button");close.type="button";close.className="ghost";close.textContent="Fechar ficha";close.addEventListener("click",()=>{detailPanel.hidden=true;});detailPanel.append(close);
     detailPanel.scrollIntoView({behavior:"smooth",block:"start"});
-    const {data,error}=await client.from("professional_activity").select("event_type,changed_fields,old_status,new_status,created_at").eq("professional_id",person.id).order("created_at",{ascending:false}).limit(30);
+    const {data,error}=await fetchAllRows(client.from("professional_activity").select("event_type,changed_fields,old_status,new_status,created_at").eq("professional_id",person.id).order("created_at",{ascending:false}),100);
     history.replaceChildren();
     if(error){history.textContent="Histórico indisponível. Execute a migração SQL actualizada e confirme as permissões.";return;}
     if(!data||!data.length){history.textContent="Ainda não há alterações registadas.";return;}
@@ -665,8 +665,8 @@
     const summary=document.createElement("p");summary.textContent=[customer.phone,customer.email,customer.location].filter(Boolean).join(" · ");panel.append(summary);
     if(customer.notes){const notes=document.createElement("p");notes.textContent="Notas internas: "+customer.notes;panel.append(notes);}
     const [interactions,inquiries]=await Promise.all([
-      client.from("customer_interactions").select("interaction_type,summary,follow_up_at,created_at").eq("customer_id",customer.id).order("created_at",{ascending:false}).limit(100),
-      client.from("inquiries").select("name,service,location,status,created_at").eq("customer_id",customer.id).order("created_at",{ascending:false}).limit(100)
+      fetchAllRows(client.from("customer_interactions").select("interaction_type,summary,follow_up_at,created_at").eq("customer_id",customer.id).order("created_at",{ascending:false}),100),
+      fetchAllRows(client.from("inquiries").select("name,service,location,status,created_at").eq("customer_id",customer.id).order("created_at",{ascending:false}),100)
     ]);
     const h=document.createElement("h4");h.textContent="Contactos registados";panel.append(h);
     if(interactions.error){const p=document.createElement("p");p.textContent=errorText("Histórico",interactions.error);panel.append(p);}
