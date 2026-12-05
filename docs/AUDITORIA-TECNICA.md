@@ -80,3 +80,10 @@ Os formulários incluem consentimentos, e a documentação interna descreve a ut
 - Não foi executada qualquer migração SQL.
 - Os riscos acima são pontos a validar, não prova de exploração ou incidente.
 - As próximas alterações devem preservar o consentimento, a privacidade e o modelo da ATER: cliente e profissional negociam e pagam directamente entre si.
+
+
+## Verificação adicional — diagnóstico Supabase
+
+Foi acrescentado `supabase/ater-validation.sql`, um diagnóstico somente de leitura para executar no SQL Editor depois das migrações. Verifica a existência das tabelas, estado de RLS, presença de políticas, vistas públicas, buckets de armazenamento e função de permissões. O guia `SUPABASE_SETUP.md` explica como interpretar os estados `OK`, `FALTA` e `ATENÇÃO`.
+
+**Limite:** o ficheiro foi revisto estaticamente, mas ainda não foi executado no projecto Supabase real. Um resultado `OK` confirma estrutura e presença de políticas, não a correcção funcional de cada permissão.
