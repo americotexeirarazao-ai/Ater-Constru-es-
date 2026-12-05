@@ -51,3 +51,5 @@ As áreas operacionais devem ser verificadas com os papéis e políticas RLS ant
 O dossier [docs/PROJECTO-ATER.md](docs/PROJECTO-ATER.md) reúne a visão e as decisões acordadas, o modelo de funcionamento, as funcionalidades implementadas, as regras de privacidade, a estrutura técnica, a ordem das migrações e as prioridades seguintes. Consulte também [SUPABASE_SETUP.md](SUPABASE_SETUP.md) para configurar o backend e [admin/README.md](admin/README.md) para o painel.
 
 O [histórico de implementação](docs/HISTORICO-IMPLEMENTACAO.md) regista os principais commits e melhorias já realizadas.
+
+A [auditoria técnica](docs/AUDITORIA-TECNICA.md) regista controlos confirmados no código, riscos e testes ainda necessários.
