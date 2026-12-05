@@ -8,7 +8,7 @@ with expected_tables(table_name) as (
     ('ater_admin_members'), ('customers'), ('teams'), ('team_members'),
     ('project_tasks'), ('reviews'), ('complaints'), ('ater_notifications'),
     ('ater_admin_activity'), ('customer_interactions'), ('project_cost_items'),
-    ('project_images'), ('professional_activity'), ('review_invites')
+    ('project_images'), ('professional_activity'), ('review_invites'), ('professional_photo_upload_limits')
 ),
 table_state as (
   select
@@ -75,6 +75,41 @@ select
   case when to_regprocedure('public.has_ater_permission(text)') is null
     then 'Executar ater-platform.sql'
     else 'Função de permissões encontrada'
+  end
+
+union all
+
+select
+  'FUNÇÃO',
+  'consume_professional_photo_upload_limit(text)',
+  case when to_regprocedure('public.consume_professional_photo_upload_limit(text)') is null then 'FALTA' else 'OK' end,
+  case when to_regprocedure('public.consume_professional_photo_upload_limit(text)') is null
+    then 'Executar professional-photo-upload-security.sql'
+    else 'Limitador de uploads encontrado'
+  end
+
+union all
+
+select
+  'POLÍTICA STORAGE',
+  'INSERT público em ater-professional-photos',
+  case when exists (
+    select 1 from pg_policies
+    where schemaname = 'storage' and tablename = 'objects'
+      and cmd in ('INSERT','ALL')
+      and ('anon' = any(roles) or 'public' = any(roles))
+      and (coalesce(qual, '') ilike '%ater-professional-photos%'
+        or coalesce(with_check, '') ilike '%ater-professional-photos%')
+  ) then 'ATENÇÃO' else 'OK' end,
+  case when exists (
+    select 1 from pg_policies
+    where schemaname = 'storage' and tablename = 'objects'
+      and cmd in ('INSERT','ALL')
+      and ('anon' = any(roles) or 'public' = any(roles))
+      and (coalesce(qual, '') ilike '%ater-professional-photos%'
+        or coalesce(with_check, '') ilike '%ater-professional-photos%')
+  ) then 'Ainda existe uma política de escrita pública para o bucket'
+  else 'Não foi encontrada política de escrita pública para o bucket'
   end
 
 order by categoria, componente;
