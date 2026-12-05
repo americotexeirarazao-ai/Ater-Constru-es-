@@ -60,3 +60,10 @@ Este registo complementa o [dossier do projecto](PROJECTO-ATER.md). Resume alter
 - Testes de instalação e actualização PWA em Android.
 - Confirmar no Supabase quais migrações foram efectivamente executadas.
 
+
+
+## 5 de Dezembro de 2026 — Protecção de submissões no painel
+- Os formulários de edição de profissionais, acesso da equipa, clientes e início de sessão impedem submissões repetidas enquanto uma operação está em curso.
+- Os botões são reactivados mesmo quando a operação falha, e os erros de rede/permissão passam a ser apresentados com diagnóstico em português.
+- Não foram alteradas tabelas, políticas RLS, permissões nem autorizações de divulgação.
+- Commit: `3f98c9d0598f51b0985768cbb329d431a9e94d75`.
