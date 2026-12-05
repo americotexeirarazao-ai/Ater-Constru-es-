@@ -37,12 +37,12 @@ jobs:
           const errors = [];
           for (const file of files) {
             const html = fs.readFileSync(file, 'utf8');
-            const ids = new Set([...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]));
-            for (const match of html.matchAll(/\\bhref=["']#([^"']+)["']/g)) {
+            const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
+            for (const match of html.matchAll(/\bhref=["']#([^"']+)["']/g)) {
               if (!ids.has(match[1])) errors.push(file + ': missing #' + match[1]);
             }
           }
-          if (errors.length) throw new Error(errors.join('\\n'));
+          if (errors.length) throw new Error(errors.join('\n'));
           console.log('Checked in-page anchors across ' + files.length + ' HTML files.');
           NODE
       - name: Validate PWA manifest and app shell
