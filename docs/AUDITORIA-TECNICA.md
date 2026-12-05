@@ -1,0 +1,75 @@
+# Auditoria técnica — ATER
+
+**Data:** 5 de Dezembro de 2026  
+**Âmbito:** leitura estática dos ficheiros existentes na branch `main`.  
+**Limite:** esta auditoria não teve acesso ao estado interno do projecto Supabase, aos dados reais, nem a uma sessão autenticada do painel. Não é um teste de penetração nem uma certificação de segurança.
+
+## Resultado geral
+
+A arquitectura contém controlos importantes: RLS nas tabelas operacionais, submissão pública de inscrições apenas em estado pendente, vista pública condicionada por aprovação e consentimento, convites de avaliação com token de utilização única e separação de funções administrativas.
+
+Há pontos que precisam de validação no Supabase real antes de considerar o sistema pronto para utilização alargada.
+
+## Controlos confirmados no código
+
+1. **Inscrições profissionais:** a política pública permite inserir registos com `status = 'pending'` e `consent_data = true`; não existe política de leitura pública directa da tabela privada `professionals` no ficheiro base.
+2. **Directório:** a vista `public_professionals` exige `status = 'approved'` e `consent_contact_public = true`; a fotografia é devolvida apenas quando `consent_photo_public = true`.
+3. **Equipa:** a função `has_ater_permission` aplica permissões por papel e a gestão de membros está reservada à conta proprietária com `app_metadata.role = 'ater_admin'`.
+4. **Avaliações:** a submissão é feita por convite; a base guarda o hash SHA-256 do token, o convite expira e só pode ser utilizado uma vez; novas avaliações ficam pendentes de moderação.
+5. **Custos:** a tabela de custos descreve estimativas e custos informativos, sem criar processamento de pagamentos.
+6. **Galeria:** as políticas de gestão de imagens exigem autenticação e permissão de actualização de projectos.
+
+## Riscos e validações pendentes
+
+### 1. Upload público de fotografias de profissionais
+
+A migração `professionals-profile-cv.sql` cria o bucket `ater-professional-photos` como público e permite INSERT de objectos para `anon` e `authenticated`, verificando bucket e extensão. O limite de tamanho e MIME é definido no bucket.
+
+**Risco:** qualquer visitante pode tentar enviar muitos ficheiros válidos. A política actual não implementa quota por pessoa, CAPTCHA ou limitação de frequência.
+
+**Acção recomendada:** antes de divulgação em grande escala, implementar controlo anti-abuso (por exemplo, CAPTCHA validado no servidor/Edge Function e limites de frequência), rever a política de armazenamento e monitorizar utilização. Não remover o upload público sem substituir o fluxo de inscrição.
+
+### 2. Estado real das migrações e políticas
+
+A leitura do repositório não confirma quais scripts foram executados no projecto Supabase ligado.
+
+**Acção:** comparar o estado real do esquema e das políticas com os ficheiros SQL; testar com sessão anónima, administrador principal, admin de equipa, operador e moderador. Não executar novamente todas as migrações cegamente.
+
+### 3. Directório público e consentimento
+
+Testar quatro combinações: não aprovado; aprovado sem consentimento de contacto; aprovado com consentimento de contacto mas sem consentimento de fotografia; aprovado com ambos os consentimentos. Confirmar que telefone e fotografia só aparecem nos casos autorizados.
+
+### 4. Limite de carregamento no painel
+
+A consulta de profissionais no painel usa um limite de 200 registos e os pedidos carregam até 100. Os resumos e filtros no navegador reflectem apenas os registos carregados, não necessariamente o total histórico.
+
+**Acção:** implementar paginação e contagens exactas no servidor antes de a plataforma acumular muitos registos. A interface deve identificar claramente quando apresenta uma amostra limitada.
+
+### 5. Testes ponta a ponta
+
+Ainda é necessário testar:
+- inscrição, upload e erros de rede;
+- aprovação, rejeição, suspensão e publicação;
+- gestão de equipas e permissões;
+- pedidos, clientes, tarefas, custos e ocorrências;
+- convite, submissão e moderação de avaliações;
+- instalação e actualização PWA em Android.
+
+## Plano de correcção por prioridade
+
+| Prioridade | Trabalho |
+|---|---|
+| Alta | Validar políticas RLS e papéis no Supabase real. |
+| Alta | Implementar mitigação anti-abuso para upload público. |
+| Alta | Testar consentimentos e publicação do directório. |
+| Média | Paginação e contagens exactas no painel. |
+| Média | Testes ponta a ponta e registo dos resultados. |
+| Média | Rever mensagens de erro e acessibilidade dos formulários. |
+
+## Registo de integridade
+
+- Esta auditoria foi feita por leitura do código em `main`.
+- Não foram alteradas políticas RLS nem permissões do Supabase nesta auditoria.
+- Não foi executada qualquer migração SQL.
+- Os riscos acima são pontos a validar, não prova de exploração ou incidente.
+- As próximas alterações devem preservar o consentimento, a privacidade e o modelo da ATER: cliente e profissional negociam e pagam directamente entre si.
