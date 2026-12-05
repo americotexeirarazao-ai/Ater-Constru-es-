@@ -1,0 +1,50 @@
+name: ATER quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    name: JavaScript and app-shell checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t js_files < <(find . -type f -name '*.js' -not -path './.git/*' -not -path './node_modules/*' | sort)
+          if [ "${#js_files[@]}" -eq 0 ]; then
+            echo "No JavaScript files found."
+            exit 1
+          fi
+          for file in "${js_files[@]}"; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+
+      - name: Validate web app manifest
+        run: node -e "const fs=require('node:fs'); JSON.parse(fs.readFileSync('manifest.webmanifest','utf8')); console.log('manifest.webmanifest: valid JSON');"
+
+      - name: Check required app-shell files
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in index.html manifest.webmanifest sw.js offline.html; do
+            test -s "$file" || { echo "Missing or empty required file: $file"; exit 1; }
+          done
+          echo "Required app-shell files are present."
