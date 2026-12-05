@@ -9,31 +9,6 @@
   desc?.addEventListener("input",()=>count.textContent=desc.value.length);
   const photo=document.querySelector("#profile_photo"),preview=document.querySelector("#photo-preview"),photoImg=document.querySelector("#photo-preview-image");
   let photoUrl="";
-  const photoUrlInput=document.querySelector("#profile_photo_url");
-  const validatePhotoUrl=()=>{
-    const value=photoUrlInput.value.trim();
-    if(!value){photoUrlInput.setCustomValidity("");return true;}
-    let valid=false;
-    try{valid=new URL(value).protocol==="https:";}catch{}
-    photoUrlInput.setCustomValidity(valid?"":"A fotografia deve usar um endereço HTTPS válido.");
-    return valid;
-  };
-  photoUrlInput?.addEventListener("input",()=>{
-    const value=photoUrlInput.value.trim();
-    if(value){
-      if(photo?.files?.length)photo.value="";
-      validatePhotoUrl();
-      photoUrl=value;
-      photoImg.src=value;
-      preview.hidden=false;
-    }else{
-      validatePhotoUrl();
-      photoUrl="";
-      preview.hidden=true;
-      photoImg.removeAttribute("src");
-    }
-    message.classList.remove("error");
-  });
   photo?.addEventListener("change",()=>{
     const file=photo.files[0];
     if(!file){photoUrl="";preview.hidden=true;photoImg.removeAttribute("src");return;}
@@ -46,7 +21,6 @@
       message.classList.add("error");
       return;
     }
-    if(photoUrlInput){photoUrlInput.value="";photoUrlInput.setCustomValidity("");}
     const reader=new FileReader();
     reader.onload=()=>{photoUrl=String(reader.result);photoImg.src=photoUrl;preview.hidden=false;};
     reader.onerror=()=>{photo.value="";photoUrl="";preview.hidden=true;message.textContent="Não foi possível ler a fotografia. Tente novamente.";message.classList.add("error");};
@@ -75,7 +49,7 @@
   document.querySelector("#preview-cv").addEventListener("click",showCv);
   document.querySelector("#download-cv").addEventListener("click",()=>{if(showCv())window.print();});
   form.addEventListener("submit",async event=>{
-    event.preventDefault();if(!validatePhotoUrl()||!form.reportValidity()){message.classList.add("error");message.textContent="Verifique os campos obrigatórios e confirme que a fotografia usa um URL HTTPS válido.";return;}
+    event.preventDefault();if(!form.reportValidity()){message.classList.add("error");message.textContent="Verifique os campos obrigatórios antes de enviar.";return;}
     if(!db){message.classList.add("error");message.textContent="Execute a migração professionals-profile-cv.sql no Supabase antes de enviar.";return;}
     const data=new FormData(form),record={full_name:get("full_name"),email:get("email")||null,phone:get("phone"),specialty:get("specialty"),years_experience:get("years_experience"),description:get("description"),zone:get("zone"),neighborhood:get("neighborhood"),availability:get("availability"),work_mode:get("work_mode"),photos_status:get("photos_status"),languages:get("languages"),certifications:get("certifications"),headline:get("headline"),skills:get("skills"),work_experience:get("work_experience"),education:get("education"),portfolio_url:get("portfolio_url")||null,linkedin_url:get("linkedin_url")||null,consent_data:data.get("consent_data")==="on",consent_contact_public:data.get("consent_contact_public")==="true",consent_photo_public:data.get("consent_photo_public")==="true",status:"pending"};
     const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent="A enviar inscrição…";message.classList.remove("error");message.textContent="A guardar a inscrição…";
@@ -87,7 +61,7 @@
         const uploadData=new FormData();uploadData.append("file",file);uploadData.append("turnstile_token",captchaToken);
         const response=await fetch(window.ATER_SUPABASE_URL+"/functions/v1/upload-professional-photo",{method:"POST",headers:{apikey:window.ATER_SUPABASE_ANON_KEY,Authorization:"Bearer "+window.ATER_SUPABASE_ANON_KEY},body:uploadData});
         const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||"O envio protegido da fotografia falhou.");record.profile_photo_url=payload.publicUrl;
-      }else if(get("profile_photo_url")){const candidate=get("profile_photo_url");if(!/^https:\/\//i.test(candidate))throw new Error("Use um URL HTTPS para a fotografia.");record.profile_photo_url=candidate;}
+      }
       const result=await db.from("professionals").insert(record);if(result.error)throw result.error;
       form.reset();photoUrl="";preview.hidden=true;cv.hidden=true;if(window.turnstile&&window.ATER_TURNSTILE_WIDGET_ID!==null)window.turnstile.reset(window.ATER_TURNSTILE_WIDGET_ID);progress();if(count)count.textContent="0";message.textContent="Inscrição recebida. Ficou pendente de análise pela ATER.";
     }catch(error){console.error(error);message.classList.add("error");const code=error?.code ? " (código "+error.code+")" : "";
