@@ -63,7 +63,18 @@ A fotografia só aparece quando também autorizou a divulgação da fotografia (
 
 As migrações de perfil e galeria configuram os buckets usados pela aplicação. Antes de divulgar o registo em grande escala, reveja as políticas de upload, limites de tamanho e tipos MIME, e teste o envio com uma conta visitante e com uma conta autorizada.
 
-## 6. Segurança e validação
+## 6. Diagnóstico do estado das migrações
+
+Depois de executar as migrações, abra o ficheiro [supabase/ater-validation.sql](supabase/ater-validation.sql), copie todo o conteúdo para o SQL Editor e execute. É um diagnóstico **somente de leitura**: não cria, apaga nem altera tabelas ou dados.
+
+Interprete os resultados assim:
+- `OK`: componente encontrado e, nas tabelas, RLS activa com políticas existentes.
+- `FALTA`: migração, vista ou bucket não encontrado.
+- `ATENÇÃO`: tabela encontrada, mas RLS desactivada ou sem políticas.
+
+Se aparecer `FALTA` ou `ATENÇÃO`, não tente corrigir às cegas nem desactive RLS. Envie os resultados para revisão e confirme primeiro quais migrações já foram executadas. O diagnóstico confirma a estrutura, mas não substitui testes de acesso com contas anónimas, administrador e membros de equipa.
+
+## 7. Segurança e validação
 
 - Mantenha Row Level Security (RLS) activa nas tabelas com dados pessoais ou operacionais.
 - Nunca exponha a chave `service_role`.
