@@ -73,3 +73,10 @@ Este registo complementa o [dossier do projecto](PROJECTO-ATER.md). Resume alter
 - O formulário de notas de resolução e o registo de ocorrências passaram a apresentar erros de forma controlada.
 - Os botões são reactivados com `finally`, mesmo quando uma operação falha.
 - Alteração aplicada em `admin/admin.js`; não altera permissões, políticas RLS nem dados existentes.
+
+## 5 de Dezembro de 2026 — Verificações automáticas de qualidade
+- Adicionado o workflow `.github/workflows/quality-checks.yml`, executado em alterações à `main`, pull requests para `main` e manualmente.
+- Verifica a sintaxe de todos os ficheiros JavaScript com `node --check`.
+- Valida o JSON do manifesto PWA e confirma a presença dos ficheiros essenciais da app shell.
+- Estas verificações são estáticas: não substituem testes no navegador, testes reais de permissões/RLS ou validação de operações no Supabase.
+- Commit do workflow: `493a605ff5124e953d028b8693bc6260e5dce48f`.
