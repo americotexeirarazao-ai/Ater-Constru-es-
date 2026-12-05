@@ -63,10 +63,23 @@
     const query=(document.querySelector("#professional-search-admin")?.value||"").trim().toLocaleLowerCase("pt");
     const status=document.querySelector("#professional-status-filter")?.value||"all";
     const availability=document.querySelector("#professional-availability-filter")?.value||"all";
-    [...list.querySelectorAll("tr")].forEach(row=>{
-      const hasPerson=!!row.dataset.status;
-      row.hidden=hasPerson&&(!row.textContent.toLocaleLowerCase("pt").includes(query)||(status!=="all"&&row.dataset.status!==status)||(availability!=="all"&&row.dataset.availability!==availability));
+    const rows=[...list.querySelectorAll("tr[data-status]")];
+    let visibleCount=0;
+    const counts={pending:0,approved:0,unavailable:0,suspended:0,rejected:0};
+    rows.forEach(row=>{
+      const rowStatus=row.dataset.status||"pending";
+      counts[rowStatus]=(counts[rowStatus]||0)+1;
+      const matches=row.textContent.toLocaleLowerCase("pt").includes(query)
+        &&(status==="all"||rowStatus===status)
+        &&(availability==="all"||row.dataset.availability===availability);
+      row.hidden=!matches;
+      if(matches)visibleCount++;
     });
+    const summary=document.querySelector("#professional-status-summary");
+    if(summary){
+      const labels=[["pending","Pendentes"],["approved","Aprovados"],["unavailable","Indisponíveis"],["suspended","Suspensos"],["rejected","Rejeitados"]];
+      summary.textContent="A mostrar "+visibleCount+" de "+rows.length+" inscrições carregadas · "+labels.map(([key,label])=>label+": "+(counts[key]||0)).join(" · ");
+    }
   }
   let inquiryCache=[];
   let canManageTeam=false;
