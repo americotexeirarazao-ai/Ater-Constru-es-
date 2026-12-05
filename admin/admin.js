@@ -122,10 +122,10 @@
     message(dashboardMessage,"A actualizar dados…");
     const results = await Promise.all([
       fetchAllRows(client.from("inquiries").select("id,name,email,phone,service,location,neighborhood,budget_range,message,status,created_at").order("created_at",{ascending:false}),100),
-      client.from("projects").select("id,title,location,category,description,image_url,published,created_at").order("created_at",{ascending:false}),
+      fetchAllRows(client.from("projects").select("id,title,location,category,description,image_url,published,created_at").order("created_at",{ascending:false}),200),
       client.from("inquiries").select("id",{count:"exact",head:true}).eq("status","novo"),
       fetchAllRows(client.from("professionals").select("id,code,full_name,phone,email,specialty,zone,years_experience,availability,status,consent_contact_public,profile_photo_url,consent_photo_public,languages,certifications,headline,skills,work_experience,education,portfolio_url,linkedin_url,work_mode,description,neighborhood,created_at").order("created_at",{ascending:false}),200),
-      client.from("ater_admin_members").select("user_id,display_name,role,active,created_at").order("created_at",{ascending:false})
+      fetchAllRows(client.from("ater_admin_members").select("user_id,display_name,role,active,created_at").order("created_at",{ascending:false}),200)
     ]);
     const [inq, projects, fresh, professionals, members] = results;
     renderAdminCharts(inq.data||[],professionals.data||[]);
@@ -359,11 +359,11 @@
     const tasksBody=document.querySelector("#work-tasks-list");
     if(!teamsBody||!tasksBody)return;
     const [teams,members,pros,projects,tasks]=await Promise.all([
-      client.from("teams").select("id,name,specialty,zone,description,status,created_at").order("created_at",{ascending:false}),
-      client.from("team_members").select("id,team_id,professional_id,member_role,professional:professionals(full_name,code,specialty)").order("created_at"),
-      client.from("professionals").select("id,full_name,code,specialty,zone").eq("status","approved").order("full_name"),
-      client.from("projects").select("id,title,location").order("created_at",{ascending:false}),
-      client.from("project_tasks").select("id,project_id,title,description,status,priority,due_date,assigned_team_id,assigned_professional_id,project:projects(title),team:teams(name),professional:professionals!project_tasks_assigned_professional_id_fkey(full_name,code)").order("created_at",{ascending:false})
+      fetchAllRows(client.from("teams").select("id,name,specialty,zone,description,status,created_at").order("created_at",{ascending:false}),200),
+      fetchAllRows(client.from("team_members").select("id,team_id,professional_id,member_role,professional:professionals(full_name,code,specialty)").order("created_at"),200),
+      fetchAllRows(client.from("professionals").select("id,full_name,code,specialty,zone").eq("status","approved").order("full_name"),200),
+      fetchAllRows(client.from("projects").select("id,title,location").order("created_at",{ascending:false}),200),
+      fetchAllRows(client.from("project_tasks").select("id,project_id,title,description,status,priority,due_date,assigned_team_id,assigned_professional_id,project:projects(title),team:teams(name),professional:professionals!project_tasks_assigned_professional_id_fkey(full_name,code)").order("created_at",{ascending:false}),200)
     ]);
     const showError=(body,cols,label,error)=>{body.replaceChildren();const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=cols;td.textContent=errorText(label,error);tr.append(td);body.append(tr);};
     if(teams.error){teamsBody.textContent=errorText("Equipas",teams.error);message(dashboardMessage,errorText("Equipas",teams.error));return;}
@@ -524,7 +524,7 @@
     const body=document.querySelector("#project-costs-list");if(!body)return;
     const projectSelect=document.querySelector("#cost-project");
     const [projects,costs]=await Promise.all([
-      client.from("projects").select("id,title").order("created_at",{ascending:false}),
+      fetchAllRows(client.from("projects").select("id,title").order("created_at",{ascending:false}),200),
       fetchAllRows(client.from("project_cost_items").select("id,project_id,category,description,quantity,unit,estimated_unit_cost,actual_total,projects(title),created_at").order("created_at",{ascending:false}),200)
     ]);
     if(projects.error||costs.error){body.innerHTML='<tr><td colspan="7">Não foi possível carregar custos. Confirme a migração SQL e as permissões.</td></tr>';message(dashboardMessage,errorText("Custos de projectos",projects.error||costs.error));return;}
