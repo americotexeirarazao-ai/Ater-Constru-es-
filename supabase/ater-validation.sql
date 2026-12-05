@@ -13,7 +13,7 @@ with expected_tables(table_name) as (
 table_state as (
   select
     e.table_name,
-    c.oid is not null as exists,
+    c.oid is not null as table_exists,
     coalesce(c.relrowsecurity, false) as rls_enabled,
     coalesce(p.policy_count, 0) as policy_count
   from expected_tables e
@@ -29,13 +29,13 @@ select
   'TABELA' as categoria,
   table_name as componente,
   case
-    when not exists then 'FALTA'
+    when not table_exists then 'FALTA'
     when not rls_enabled then 'ATENÇÃO'
     when policy_count = 0 then 'ATENÇÃO'
     else 'OK'
   end as estado,
   case
-    when not exists then 'Migração em falta'
+    when not table_exists then 'Migração em falta'
     when not rls_enabled then 'RLS não está activa'
     when policy_count = 0 then 'RLS activa, mas sem políticas'
     else 'RLS activa; políticas encontradas: ' || policy_count
@@ -78,11 +78,3 @@ select
   end
 
 order by categoria, componente;
-
--- Verificação separada da conta principal: deve devolver 1 para o administrador
--- depois de iniciar sessão como administrador. No SQL Editor auth.uid() é normalmente NULL;
--- por isso esta consulta apenas mostra quantos membros activos estão registados.
-select
-  count(*) filter (where active = true) as membros_activos,
-  count(*) filter (where active = true and role = 'admin') as administradores_de_equipa
-from public.ater_admin_members;
