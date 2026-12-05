@@ -4,16 +4,32 @@ const CONTACT_EMAIL = "";
 const menuButton = document.querySelector(".menu-toggle");
 const nav = document.querySelector("#main-nav");
 if (menuButton && nav) {
-  menuButton.addEventListener("click", () => {
-    const isOpen = nav.classList.toggle("open");
+  const setMenuOpen = (isOpen, returnFocus = false) => {
+    nav.classList.toggle("open", isOpen);
     menuButton.setAttribute("aria-expanded", String(isOpen));
     menuButton.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+    document.body.classList.toggle("nav-menu-open", isOpen);
+    if (returnFocus) menuButton.focus();
+  };
+  menuButton.addEventListener("click", () => {
+    setMenuOpen(!nav.classList.contains("open"));
   });
-  nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-    nav.classList.remove("open");
-    menuButton.setAttribute("aria-expanded", "false");
-    menuButton.setAttribute("aria-label", "Abrir menu");
+  nav.querySelectorAll("a, button").forEach(link => link.addEventListener("click", () => {
+    setMenuOpen(false);
   }));
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && nav.classList.contains("open")) {
+      setMenuOpen(false, true);
+    }
+  });
+  document.addEventListener("click", event => {
+    if (nav.classList.contains("open") && !nav.contains(event.target) && !menuButton.contains(event.target)) {
+      setMenuOpen(false);
+    }
+  });
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 640 && nav.classList.contains("open")) setMenuOpen(false);
+  });
 }
 const year = document.querySelector("#year");
 if (year) year.textContent = new Date().getFullYear();
