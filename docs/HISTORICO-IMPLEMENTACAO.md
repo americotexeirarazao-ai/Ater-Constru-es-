@@ -39,6 +39,8 @@ Este registo complementa o [dossier do projecto](PROJECTO-ATER.md). Resume alter
 | `c85f18355fb3fefa3a5b9fbb95a2d1c8667bae0d` | Administração | Paginação aplicada a equipas, membros de equipas, profissionais aprovados, tarefas e listas de projectos. |
 | `7808f50d66c6346f15e3d311588f6498b96a1250` | Administração | Históricos individuais de profissionais e clientes passam a carregar em blocos, sem limite fixo. |
 
+| `44db4878cbf12b0da9ce29a4ebbe7b7e775973e2` | Administração | Navegação horizontal por deslize, tabelas com deslocamento próprio e ajustes de cabeçalhos e mensagens em ecrãs pequenos. |
+
 ## Regras de manutenção
 
 - Trabalhar e confirmar alterações na branch `main`.
