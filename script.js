@@ -208,13 +208,16 @@ if (publicProfessionalsList) {
           addText(card, "p", "", person.description || "Profissional inscrito na rede ATER.");
           const reputation=ratingByProfessional.get(person.id);
           if(reputation) addText(card, "p", "professional-card-rating", "★ "+reputation.average_rating+"/5 · "+reputation.review_count+" avaliação(ões) verificadas");
-          addText(card, "h4", "professional-card-section", "Competências");
-          addText(card, "p", "", person.skills);
-          addText(card, "h4", "professional-card-section", "Experiência profissional");
-          addText(card, "p", "", person.work_experience);
-          addText(card, "h4", "professional-card-section", "Formação");
-          addText(card, "p", "", [person.education, person.certifications].filter(Boolean).join(" · "));
-          addText(card, "p", "professional-card-meta", [person.languages, person.work_mode].filter(Boolean).join(" · "));
+          const addCardSection=(title,value)=>{
+            if(!value||!String(value).trim())return;
+            addText(card,"h4","professional-card-section",title);
+            addText(card,"p","",value);
+          };
+          addCardSection("Competências",person.skills);
+          addCardSection("Experiência profissional",person.work_experience);
+          addCardSection("Formação e certificações",[person.education,person.certifications].filter(Boolean).join(" · "));
+          const extraMeta=[person.languages,person.work_mode].filter(Boolean).join(" · ");
+          if(extraMeta)addText(card,"p","professional-card-meta",extraMeta);
           const links = document.createElement("div");
           links.className = "professional-card-links";
           [["Portefólio", person.portfolio_url], ["LinkedIn", person.linkedin_url]].forEach(([label, href]) => {
@@ -232,13 +235,16 @@ if (publicProfessionalsList) {
           profileLink.href="profissional.html?id="+encodeURIComponent(person.id);
           profileLink.textContent="Ver perfil completo ↗";
           card.append(profileLink);
-          const contact = document.createElement("a");
-          contact.className = "button button-primary";
-          contact.href = "https://wa.me/" + String(person.phone || "").replace(/\D/g, "");
-          contact.target = "_blank";
-          contact.rel = "noopener noreferrer";
-          contact.textContent = "Contactar por WhatsApp ↗";
-          card.append(contact);
+          const whatsappNumber=String(person.phone||"").replace(/\D/g,"");
+          if(whatsappNumber){
+            const contact=document.createElement("a");
+            contact.className="button button-primary";
+            contact.href="https://wa.me/"+whatsappNumber;
+            contact.target="_blank";
+            contact.rel="noopener noreferrer";
+            contact.textContent="Contactar por WhatsApp ↗";
+            card.append(contact);
+          }
           publicProfessionalsList.append(card);
           if (aterRevealObserver) {
             card.classList.add("reveal");
