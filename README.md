@@ -45,3 +45,7 @@ Em Android, abra o site no Chrome e use **Instalar app** ou **Adicionar ao ecrã
 O código no GitHub não significa, por si só, que todas as migrações já foram executadas no Supabase ou que todos os fluxos foram testados com contas reais. A submissão de formulários e o acesso ao painel precisam de ligação à Internet e de configuração válida do Supabase.
 
 As áreas operacionais devem ser verificadas com os papéis e políticas RLS antes de serem usadas com dados reais. O projecto ainda precisa de testes de ponta a ponta em Android, iPhone e computador; não existe actualmente uma suite automatizada de testes no repositório.
+
+## Documentação completa do projecto
+
+O dossier [docs/PROJECTO-ATER.md](docs/PROJECTO-ATER.md) reúne a visão e as decisões acordadas, o modelo de funcionamento, as funcionalidades implementadas, as regras de privacidade, a estrutura técnica, a ordem das migrações e as prioridades seguintes. Consulte também [SUPABASE_SETUP.md](SUPABASE_SETUP.md) para configurar o backend e [admin/README.md](admin/README.md) para o painel.
