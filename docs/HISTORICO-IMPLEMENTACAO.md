@@ -32,6 +32,9 @@ Este registo complementa o [dossier do projecto](PROJECTO-ATER.md). Resume alter
 | `c26987ea62f83018d8cd443d9c54806efe7dec91` | Documentação | Correcção da instrução sobre a vista SQL de profissionais públicos. |
 | `46c5c2951d8b56e5d4eca6d8c0618bb04e8dc31c` | Documentação | Guia Supabase alinhado com a definição actual da vista pública. |
 
+| `14000a97b7c7b37fe58c3cd692c50be6dbaa7328` | Administração | Consultas de profissionais e pedidos passam a carregar em blocos paginados, removendo os limites fixos de 200 e 100 registos. |
+| `9c41ac438b1cb1fca0a5b194db024f1f609f93d5` | PWA | Actualização da cache para v33. |
+
 ## Regras de manutenção
 
 - Trabalhar e confirmar alterações na branch `main`.
