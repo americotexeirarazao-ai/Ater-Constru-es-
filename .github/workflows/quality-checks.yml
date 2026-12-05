@@ -9,16 +9,39 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate application JavaScript
+      - name: Validate all JavaScript files
+        shell: bash
         run: |
           set -eu
-          node --check script.js
-          node --check pages.js
-          node --check admin/admin.js
-          node --check professionals/professionals.js
+          count=0
+          while IFS= read -r file; do
+            echo "Checking $file"
+            node --check "$file"
+            count=$((count + 1))
+          done < <(find . -type f -name '*.js' -not -path './.git/*' -not -path './node_modules/*' | sort)
+          test "$count" -gt 0
+          echo "Validated $count JavaScript files."
       - name: Validate PWA manifest and app shell
         run: |
-          node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest','utf8'))"
-          test -s index.html
-          test -s sw.js
-          test -s offline.html
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+          if (!manifest.name || !manifest.start_url || !Array.isArray(manifest.icons) || !manifest.icons.length) {
+            throw new Error('PWA manifest is missing required fields.');
+          }
+          for (const icon of manifest.icons) {
+            if (!fs.existsSync(icon.src)) throw new Error('PWA icon not found: ' + icon.src);
+          }
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          const match = sw.match(/const APP_SHELL = (\[[\s\S]*?\]);/);
+          if (!match) throw new Error('Could not read APP_SHELL from sw.js');
+          const shell = Function('return ' + match[1])();
+          for (const item of shell) {
+            const local = item.replace(/^\.\//, '');
+            if (!fs.existsSync(local)) throw new Error('App shell file not found: ' + item);
+          }
+          for (const file of ['index.html', 'manifest.webmanifest', 'sw.js', 'offline.html']) {
+            if (!fs.existsSync(file) || !fs.statSync(file).size) throw new Error('Required file missing: ' + file);
+          }
+          console.log('Manifest, icons and ' + shell.length + ' app-shell files are valid.');
+          NODE
