@@ -107,13 +107,24 @@
       actions.append(details,select);tr.append(actions);body.append(tr);
     });
   }
+  async function fetchAllRows(query, pageSize=200) {
+    const rows=[];
+    for(let offset=0; ; offset+=pageSize){
+      const {data,error}=await query.range(offset,offset+pageSize-1);
+      if(error)return {data:null,error};
+      rows.push(...(data||[]));
+      if(!data||data.length<pageSize)break;
+    }
+    return {data:rows,error:null};
+  }
+
   async function loadDashboard() {
     message(dashboardMessage,"A actualizar dados…");
     const results = await Promise.all([
-      client.from("inquiries").select("id,name,email,phone,service,location,neighborhood,budget_range,message,status,created_at").order("created_at",{ascending:false}).limit(100),
+      fetchAllRows(client.from("inquiries").select("id,name,email,phone,service,location,neighborhood,budget_range,message,status,created_at").order("created_at",{ascending:false}),100),
       client.from("projects").select("id,title,location,category,description,image_url,published,created_at").order("created_at",{ascending:false}),
       client.from("inquiries").select("id",{count:"exact",head:true}).eq("status","novo"),
-      client.from("professionals").select("id,code,full_name,phone,email,specialty,zone,years_experience,availability,status,consent_contact_public,profile_photo_url,consent_photo_public,languages,certifications,headline,skills,work_experience,education,portfolio_url,linkedin_url,work_mode,description,neighborhood,created_at").order("created_at",{ascending:false}).limit(200),
+      fetchAllRows(client.from("professionals").select("id,code,full_name,phone,email,specialty,zone,years_experience,availability,status,consent_contact_public,profile_photo_url,consent_photo_public,languages,certifications,headline,skills,work_experience,education,portfolio_url,linkedin_url,work_mode,description,neighborhood,created_at").order("created_at",{ascending:false}),200),
       client.from("ater_admin_members").select("user_id,display_name,role,active,created_at").order("created_at",{ascending:false})
     ]);
     const [inq, projects, fresh, professionals, members] = results;
