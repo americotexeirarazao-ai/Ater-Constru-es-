@@ -67,3 +67,9 @@ Este registo complementa o [dossier do projecto](PROJECTO-ATER.md). Resume alter
 - Os botões são reactivados mesmo quando a operação falha, e os erros de rede/permissão passam a ser apresentados com diagnóstico em português.
 - Não foram alteradas tabelas, políticas RLS, permissões nem autorizações de divulgação.
 - Commit: `3f98c9d0598f51b0985768cbb329d431a9e94d75`.
+
+## 5 de Dezembro de 2026 — Robustez das ocorrências administrativas
+- Protegida a actualização de estado e prioridade contra cliques repetidos.
+- O formulário de notas de resolução e o registo de ocorrências passaram a apresentar erros de forma controlada.
+- Os botões são reactivados com `finally`, mesmo quando uma operação falha.
+- Alteração aplicada em `admin/admin.js`; não altera permissões, políticas RLS nem dados existentes.
