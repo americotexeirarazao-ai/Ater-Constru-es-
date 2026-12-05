@@ -669,30 +669,18 @@
 
   let reviewsCache=[];
   function renderReviews(){
-    const body=document.querySelector('#reviews-list');if(!body)return;
-    const filter=document.querySelector('#review-status-filter')?.value||'all';
-    const visible=reviewsCache.filter(item=>filter==='all'||item.status===filter);
-    body.replaceChildren();
-    if(!visible.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent=reviewsCache.length?'Não existem avaliações neste estado.':'Ainda não existem avaliações.';tr.append(td);body.append(tr);return;}
-    visible.forEach(item=>{
     const body=document.querySelector("#reviews-list");if(!body)return;
-    const [reviews,pros,inq]=await Promise.all([
-      client.from("reviews").select("id,reviewer_name,rating,comment,status,created_at,professional:professionals(full_name,code)").order("created_at",{ascending:false}).limit(100),
-      client.from("professionals").select("id,full_name,code").in("status",["approved","unavailable"]).order("full_name"),
-      client.from("inquiries").select("id,name,service,created_at").order("created_at",{ascending:false}).limit(100)
-    ]);
-    if(reviews.error){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent=errorText('Avaliações',reviews.error);tr.append(td);body.append(tr);reviewsCache=[];return;}
-    reviewsCache=reviews.data||[];
-    renderReviews();
-    /* A lista é renderizada por renderReviews para permitir filtrar sem nova consulta. */
-    const unusedRenderMarker = null;
-    if(false) reviews.data.forEach(item=>{
+    const filter=document.querySelector("#review-status-filter")?.value||"all";
+    const visible=reviewsCache.filter(item=>filter==="all"||item.status===filter);
+    body.replaceChildren();
+    if(!visible.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=reviewsCache.length?"Não existem avaliações neste estado.":"Ainda não existem avaliações.";tr.append(td);body.append(tr);return;}
+    visible.forEach(item=>{
       const tr=document.createElement("tr");
       const customer=document.createElement("td");customer.textContent=item.reviewer_name||"Cliente";
-      const professional=document.createElement("td");professional.textContent=item.professional?.code+" · "+(item.professional?.full_name||"Profissional");
-      const rating=document.createElement("td");rating.textContent="★".repeat(item.rating)+"☆".repeat(5-item.rating)+(item.comment?" — "+item.comment:"");
+      const professional=document.createElement("td");professional.textContent=(item.professional?.code?item.professional.code+" · ":"")+(item.professional?.full_name||"Profissional");
+      const rating=document.createElement("td");const score=Math.max(0,Math.min(5,Number(item.rating)||0));rating.textContent="★".repeat(score)+"☆".repeat(5-score)+(item.comment?" — "+item.comment:"");
       const date=document.createElement("td");date.textContent=new Date(item.created_at).toLocaleDateString("pt-PT");
-      const status=document.createElement("td");status.textContent=({pending:"Pendente",published:"Publicada",rejected:"Rejeitada",flagged:"Sinalizada"})[item.status]||item.status;
+      const status=document.createElement("td");status.textContent=({pending:"Pendente",published:"Publicada",rejected:"Rejeitada",flagged:"Sinalizada"})[item.status]||item.status||"Desconhecido";
       const actions=document.createElement("td");
       if(item.status!=="published"){const approve=document.createElement("button");approve.type="button";approve.className="ghost";approve.textContent="Publicar";approve.addEventListener("click",()=>moderateReview(item.id,"published"));actions.append(approve);}
       if(item.status!=="rejected"){const reject=document.createElement("button");reject.type="button";reject.className="ghost danger";reject.textContent="Rejeitar";reject.addEventListener("click",()=>moderateReview(item.id,"rejected"));actions.append(reject);}
@@ -701,11 +689,11 @@
   }
   async function loadReviews(){
     const [reviews,pros,inq]=await Promise.all([
-      client.from('reviews').select('id,reviewer_name,rating,comment,status,created_at,professional:professionals(full_name,code)').order('created_at',{ascending:false}).limit(100),
-      client.from('professionals').select('id,full_name,code').in('status',['approved','unavailable']).order('full_name'),
-      client.from('inquiries').select('id,name,service,created_at').order('created_at',{ascending:false}).limit(100)
+      client.from("reviews").select("id,reviewer_name,rating,comment,status,created_at,professional:professionals(full_name,code)").order("created_at",{ascending:false}).limit(100),
+      client.from("professionals").select("id,full_name,code").in("status",["approved","unavailable"]).order("full_name"),
+      client.from("inquiries").select("id,name,service,created_at").order("created_at",{ascending:false}).limit(100)
     ]);
-    if(reviews.error){const body=document.querySelector('#reviews-list');if(body){body.replaceChildren();const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent=errorText('Avaliações',reviews.error);tr.append(td);body.append(tr);}reviewsCache=[];}
+    if(reviews.error){const body=document.querySelector("#reviews-list");if(body){body.replaceChildren();const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=errorText("Avaliações",reviews.error);tr.append(td);body.append(tr);}reviewsCache=[];}
     else {reviewsCache=reviews.data||[];renderReviews();}
     const professionalSelect=document.querySelector("#review-professional");
     if(professionalSelect&&!pros.error){const current=professionalSelect.value;professionalSelect.replaceChildren(new Option("Seleccione um profissional aprovado",""));pros.data.forEach(p=>professionalSelect.add(new Option((p.code||"")+" · "+p.full_name,p.id)));professionalSelect.value=current;}
