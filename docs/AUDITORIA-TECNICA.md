@@ -39,11 +39,11 @@ A leitura do repositório não confirma quais scripts foram executados no projec
 
 Testar quatro combinações: não aprovado; aprovado sem consentimento de contacto; aprovado com consentimento de contacto mas sem consentimento de fotografia; aprovado com ambos os consentimentos. Confirmar que telefone e fotografia só aparecem nos casos autorizados.
 
-### 4. Limite de carregamento no painel
+### 4. Paginação e contagens no painel
 
-A consulta de profissionais no painel usa um limite de 200 registos e os pedidos carregam até 100. Os resumos e filtros no navegador reflectem apenas os registos carregados, não necessariamente o total histórico.
+**Estado do código actualizado:** a paginação por blocos foi aplicada às listas principais do painel, incluindo profissionais, pedidos, clientes, avaliações, ocorrências, custos, actividade, equipas, membros, tarefas, projectos e históricos individuais.
 
-**Acção:** implementar paginação e contagens exactas no servidor antes de a plataforma acumular muitos registos. A interface deve identificar claramente quando apresenta uma amostra limitada.
+**Validação pendente:** testar com mais registos do que o tamanho de cada bloco, confirmar que não há duplicados nem omissões entre páginas e verificar se os resumos apresentam totais globais ou apenas os registos efectivamente carregados. A leitura estática não comprova o comportamento com dados reais do Supabase.
 
 ### 5. Testes ponta a ponta
 
