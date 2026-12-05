@@ -14,7 +14,28 @@
   }
   const client = window.supabase.createClient(url, key, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const message = (el, text) => { if(el) el.textContent = text; };
-  const errorText = (label, error) => label + ": " + (error?.message || error?.code || "erro desconhecido");
+  const errorText = (label, error) => {
+    const code = String(error?.code || "").toUpperCase();
+    const raw = String(error?.message || error?.details || "").trim();
+    const technical = code ? " [" + code + "]" : "";
+    let explanation = raw || "Ocorreu um erro inesperado.";
+    if (code === "42501" || /permission denied|row-level security|rls/i.test(raw)) {
+      explanation = "A conta não tem permissão para esta operação. Confirme a função da equipa e as políticas RLS no Supabase.";
+    } else if (code === "42P01" || code === "PGRST205" || /could not find the table|does not exist/i.test(raw)) {
+      explanation = "A tabela ou recurso ainda não existe no Supabase, ou a API ainda não reconhece a migração. Confirme o SQL correspondente.";
+    } else if (code === "42703" || code === "PGRST204" || /column .* does not exist|schema cache/i.test(raw)) {
+      explanation = "A estrutura da tabela está diferente do que o painel espera. Confirme as colunas e actualize o schema cache do Supabase.";
+    } else if (code === "23505") {
+      explanation = "Já existe um registo com os mesmos dados únicos. Verifique se este registo já foi criado.";
+    } else if (code === "23503") {
+      explanation = "Este registo depende de outro que não existe ou já foi removido. Actualize as listas relacionadas e tente novamente.";
+    } else if (/failed to fetch|networkerror|fetch failed|load failed/i.test(raw)) {
+      explanation = "Não foi possível contactar o Supabase. Verifique a Internet e a configuração pública do projecto.";
+    } else if (/jwt expired|token.*expired/i.test(raw)) {
+      explanation = "A sessão expirou. Termine a sessão e entre novamente.";
+    }
+    return label + ": " + explanation + technical;
+  };
 
   let inquiriesChart=null, professionalsChart=null;
   function renderAdminCharts(inquiries=[], professionals=[]) {
