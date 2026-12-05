@@ -87,3 +87,16 @@ Os formulários incluem consentimentos, e a documentação interna descreve a ut
 Foi acrescentado `supabase/ater-validation.sql`, um diagnóstico somente de leitura para executar no SQL Editor depois das migrações. Verifica a existência das tabelas, estado de RLS, presença de políticas, vistas públicas, buckets de armazenamento e função de permissões. O guia `SUPABASE_SETUP.md` explica como interpretar os estados `OK`, `FALTA` e `ATENÇÃO`.
 
 **Limite:** o ficheiro foi revisto estaticamente, mas ainda não foi executado no projecto Supabase real. Um resultado `OK` confirma estrutura e presença de políticas, não a correcção funcional de cada permissão.
+
+
+## 5 de Dezembro de 2026 — Upload protegido de fotografias
+
+Foi preparada uma via de upload por Edge Function para substituir o upload directo do navegador:
+- a migração `professional-photo-upload-security.sql` remove a política pública antiga de INSERT no bucket e cria limitação de três uploads por hora por hash de IP;
+- a função `upload-professional-photo` valida a origem, o desafio Cloudflare Turnstile, o tamanho máximo de 3 MB, o MIME declarado e a assinatura binária JPEG/PNG/WEBP;
+- a função usa credenciais de servidor e devolve apenas o URL público do objecto;
+- o formulário deixa de aceitar URL externo como forma de contornar a verificação.
+
+**Estado:** código e migração enviados para `main`; ainda não implantados nem executados no projecto Supabase real. É obrigatório configurar Turnstile e secrets, executar a migração e publicar a Edge Function antes de aceitar fotografias. Até lá, inscrições sem fotografia continuam possíveis e o envio de fotografias fica bloqueado por desenho.
+
+**Risco residual:** a inscrição do perfil continua a usar INSERT público protegido por RLS e validações de campos, mas ainda não tem rate limit/Turnstile próprio. Deve ser tratada numa etapa adicional antes de divulgação em grande escala.
