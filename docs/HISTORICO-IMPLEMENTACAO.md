@@ -80,3 +80,8 @@ Este registo complementa o [dossier do projecto](PROJECTO-ATER.md). Resume alter
 - Valida o JSON do manifesto PWA e confirma a presença dos ficheiros essenciais da app shell.
 - Estas verificações são estáticas: não substituem testes no navegador, testes reais de permissões/RLS ou validação de operações no Supabase.
 - Commit do workflow: `493a605ff5124e953d028b8693bc6260e5dce48f`.
+
+### Resultado da validação automática
+- O workflow foi simplificado após a primeira definição não produzir uma execução válida.
+- Execução de validação do commit `f4e8a196508d55eb4d53838f908dfbad93a051eb`: **sucesso**.
+- Passaram a verificação de sintaxe dos quatro scripts principais, a leitura do manifesto JSON e a presença dos ficheiros essenciais.
