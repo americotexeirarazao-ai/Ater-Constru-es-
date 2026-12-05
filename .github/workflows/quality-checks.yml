@@ -35,7 +35,7 @@ jobs:
           const sw = fs.readFileSync('sw.js', 'utf8');
           const match = sw.match(/const APP_SHELL = (\[[\s\S]*?\]);/);
           if (!match) throw new Error('Could not read APP_SHELL from sw.js');
-          const shell = Function('return ' + match[1])();
+          const shell = JSON.parse(match[1]);
           for (const item of shell) {
             const local = item.replace(/^\.\//, '');
             if (!fs.existsSync(local)) throw new Error('App shell file not found: ' + item);
