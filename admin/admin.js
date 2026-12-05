@@ -609,7 +609,7 @@
       const actions=document.createElement("td");const detail=document.createElement("button");detail.type="button";detail.className="ghost";detail.textContent="Detalhes";
       detail.addEventListener("click",()=>openComplaintDetail(item));
       const save=document.createElement("button");save.type="button";save.className="ghost";save.textContent="Guardar";
-      save.addEventListener("click",async()=>{save.disabled=true;const {error}=await client.from("complaints").update({status:ssel.value,priority:psel.value}).eq("id",item.id);if(error){message(dashboardMessage,errorText("Actualizar ocorrência",error));save.disabled=false;return;}message(dashboardMessage,"Ocorrência actualizada.");await Promise.all([loadComplaints(),loadActivity()]);});
+      save.addEventListener("click",async()=>{if(save.disabled)return;save.disabled=true;try{const {error}=await client.from("complaints").update({status:ssel.value,priority:psel.value}).eq("id",item.id);if(error)throw error;message(dashboardMessage,"Ocorrência actualizada.");await Promise.all([loadComplaints(),loadActivity()]);}catch(error){message(dashboardMessage,errorText("Actualizar ocorrência",error));}finally{save.disabled=false;}});
       actions.append(detail,save);tr.append(subject,priority,status,links,date,actions);body.append(tr);
     });
   }
@@ -620,16 +620,16 @@
     const form=document.createElement("form");form.className="project-form admin-data-form";
     const label=document.createElement("label");label.className="admin-field full";const span=document.createElement("span");span.textContent="Notas de resolução";const textarea=document.createElement("textarea");textarea.name="resolution_notes";textarea.rows=3;textarea.maxLength=5000;textarea.value=item.resolution_notes||"";label.append(span,textarea);
     const save=document.createElement("button");save.type="submit";save.className="primary";save.textContent="Guardar notas de resolução";
-    form.append(label,save);form.addEventListener("submit",async event=>{event.preventDefault();save.disabled=true;const {error}=await client.from("complaints").update({resolution_notes:textarea.value.trim()}).eq("id",item.id);if(error)message(dashboardMessage,errorText("Guardar resolução",error));else{message(dashboardMessage,"Notas de resolução guardadas.");await loadComplaints();}save.disabled=false;});
+    form.append(label,save);form.addEventListener("submit",async event=>{event.preventDefault();if(save.disabled)return;save.disabled=true;try{const {error}=await client.from("complaints").update({resolution_notes:textarea.value.trim()}).eq("id",item.id);if(error)throw error;message(dashboardMessage,"Notas de resolução guardadas.");await loadComplaints();}catch(error){message(dashboardMessage,errorText("Guardar resolução",error));}finally{save.disabled=false;}});
     const close=document.createElement("button");close.type="button";close.className="ghost";close.textContent="Fechar";close.addEventListener("click",()=>panel.hidden=true);
     panel.append(title,description,form,close);panel.scrollIntoView({behavior:"smooth",block:"center"});
   }
   document.querySelector("#complaint-form")?.addEventListener("submit",async event=>{
-    event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;
-    const record={subject:String(data.get("subject")||"").trim(),description:String(data.get("description")||"").trim(),priority:String(data.get("priority")||"normal"),customer_id:String(data.get("customer_id")||"")||null,professional_id:String(data.get("professional_id")||"")||null,project_id:String(data.get("project_id")||"")||null};
-    const {error}=await client.from("complaints").insert(record);
-    if(error)message(dashboardMessage,errorText("Registar ocorrência",error));else{form.reset();message(dashboardMessage,"Ocorrência registada.");await Promise.all([loadComplaints(),loadActivity()]);}
-    button.disabled=false;
+    event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('button[type="submit"]');if(button?.disabled)return;if(button)button.disabled=true;
+    try{const record={subject:String(data.get("subject")||"").trim(),description:String(data.get("description")||"").trim(),priority:String(data.get("priority")||"normal"),customer_id:String(data.get("customer_id")||"")||null,professional_id:String(data.get("professional_id")||"")||null,project_id:String(data.get("project_id")||"")||null};
+    const {error}=await client.from("complaints").insert(record);if(error)throw error;
+    form.reset();message(dashboardMessage,"Ocorrência registada.");await Promise.all([loadComplaints(),loadActivity()]);
+    }catch(error){message(dashboardMessage,errorText("Registar ocorrência",error));}finally{if(button)button.disabled=false;}
   });
   async function loadActivity(){
     const body=document.querySelector("#activity-list");if(!body)return;
