@@ -62,4 +62,8 @@ from pg_policies
 where schemaname = 'storage'
   and tablename = 'objects'
   and cmd in ('INSERT','ALL')
-  and ('anon' = any(roles) or 'public' = any(roles));
+  and ('anon' = any(roles) or 'public' = any(roles))
+  and (
+    coalesce(qual, '') ilike '%ater-professional-photos%'
+    or coalesce(with_check, '') ilike '%ater-professional-photos%'
+  );
