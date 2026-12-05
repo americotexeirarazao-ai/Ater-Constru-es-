@@ -37,7 +37,7 @@ jobs:
           if (!match) throw new Error('Could not read APP_SHELL from sw.js');
           const shell = JSON.parse(match[1]);
           for (const item of shell) {
-            const local = item.replace(/^\\.\\//, '') || '.';
+            const local = item === './' ? '.' : item.startsWith('./') ? item.slice(2) : item;
             if (!fs.existsSync(local)) throw new Error('App shell file not found: ' + item);
           }
           for (const file of ['index.html', 'manifest.webmanifest', 'sw.js', 'offline.html']) {
