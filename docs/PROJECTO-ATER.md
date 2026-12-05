@@ -112,7 +112,7 @@ Consultar sempre `SUPABASE_SETUP.md` antes de executar SQL. A ordem documentada 
 10. `supabase/project-cost-planning.sql`
 11. `supabase/reviews-verified.sql`
 
-**Atenção:** `supabase/public-professionals.sql` é uma definição reduzida/legada da vista. Não a executar depois de `professionals-profile-cv.sql`, pois pode substituir a vista completa.
+**Atenção:** `supabase/public-professionals.sql` também contém actualmente a definição completa da vista. `professionals-profile-cv.sql` já cria essa vista; este ficheiro pode ser executado depois da migração 5 para reaplicar/actualizar a definição, desde que as colunas necessárias já existam. Confirme sempre que está a usar a versão actual da branch `main`.
 
 Para uma instalação já em funcionamento, não repetir cegamente as migrações. Confirmar o que já foi aplicado, fazer backup e executar apenas alterações compatíveis com o estado real da base de dados.
 
