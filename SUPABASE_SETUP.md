@@ -29,7 +29,7 @@ Abra **SQL Editor → New query**. Execute os ficheiros abaixo, um de cada vez, 
 | 10 | `project-cost-planning.sql` | Planeamento informativo de custos; depende da estrutura de projectos, clientes e tarefas. |
 | 11 | `reviews-verified.sql` | Convites e moderação de avaliações; depende de `ater-platform.sql` e `professionals-profile-cv.sql`. |
 
-**Importante sobre o directório:** `professionals-profile-cv.sql` cria a vista completa `public_professionals`, incluindo os campos de perfil autorizados. O ficheiro antigo `public-professionals.sql` cria uma vista reduzida com o mesmo nome. **Não o execute depois da migração 5**, pois pode substituir a vista completa por uma versão reduzida.
+**Importante sobre o directório:** `professionals-profile-cv.sql` cria a vista completa `public_professionals`, incluindo os campos de perfil autorizados. O ficheiro `public-professionals.sql` também contém actualmente a definição completa e pode ser executado depois da migração 5 para reaplicar/actualizar a vista. Antes de executar, confirme que está a usar a versão actual da branch `main` e que as migrações que criam as colunas já foram aplicadas.
 
 Se já executou algumas migrações, não volte a executar tudo por rotina. Confirme primeiro o que já foi aplicado e faça cópia de segurança antes de qualquer alteração. A ordem acima é para uma instalação nova ou para completar uma instalação de forma controlada.
 
