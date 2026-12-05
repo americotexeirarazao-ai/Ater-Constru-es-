@@ -90,3 +90,8 @@ Este registo complementa o [dossier do projecto](PROJECTO-ATER.md). Resume alter
 - O workflow passou a verificar a sintaxe dos 10 ficheiros JavaScript do repositório.
 - Confirma também a existência do ícone do manifesto, dos ficheiros obrigatórios e de todos os caminhos declarados na app shell do service worker.
 - Execução `47530721567` no commit `4a2bf584673b88381158ad86ac28b5f858a7b82d`: **sucesso** em todas as etapas.
+
+### Verificação de navegação interna
+- O workflow também verifica se cada ligação de âncora `#...` nas páginas HTML aponta para um ID existente na própria página.
+- A verificação manual do estado actual encontrou zero âncoras internas sem destino.
+- Execução do workflow no commit `a92f12effbb66e398e3724e1d330fb237558cfcc`: **sucesso**.
