@@ -71,7 +71,7 @@
       (links?'<h4>Ligações profissionais</h4><ul>'+links+'</ul>':"")+
       '<p style="margin-top:24px;color:#718346;font-weight:700">ATER · CONSTRUÇÃO E SERVIÇOS</p><p style="font-size:9px;color:#777">CV gerado com os dados fornecidos pelo profissional. A ATER não certifica automaticamente as informações apresentadas.</p>';
   };
-  const cv=document.querySelector("#cv-preview"),showCv=()=>{if(!form.reportValidity()){message.textContent="Preencha os campos obrigatórios antes de gerar o CV.";return false;}cv.innerHTML=makeCv();cv.hidden=false;return true;};
+  const cv=document.querySelector("#cv-preview"),showCv=()=>{if(!get("full_name")){const name=form.querySelector("#full_name");name.focus();message.textContent="Indique pelo menos o seu nome para gerar o CV. Pode completar os restantes dados depois.";message.classList.add("error");return false;}cv.innerHTML=makeCv();cv.hidden=false;message.classList.remove("error");message.textContent="Pré-visualização do CV pronta. Pode continuar a editar os dados antes de guardar em PDF.";return true;};
   document.querySelector("#preview-cv").addEventListener("click",showCv);
   document.querySelector("#download-cv").addEventListener("click",()=>{if(showCv())window.print();});
   form.addEventListener("submit",async event=>{
