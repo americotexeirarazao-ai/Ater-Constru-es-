@@ -148,3 +148,32 @@ input,select,textarea{border-radius:8px;min-height:43px}textarea{line-height:1.6
 
 /* Resumo rápido da fila de profissionais */
 .professional-status-summary{margin:10px 0 16px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:#f8faf5;color:#526052;font-size:12px;line-height:1.6;font-weight:600;overflow-wrap:anywhere}
+
+
+/* Navegação e tabelas optimizadas para telemóveis */
+.admin-nav{min-width:0;overscroll-behavior-x:contain}
+.admin-nav a{flex:0 0 auto}
+.table-wrap{max-width:100%;overflow:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.table-wrap table{min-width:680px}
+.admin-nav a[aria-current="location"]{background:#e9efd9;border-color:#a8b77a;color:#26351f}
+@media(max-width:760px){
+  .admin-nav{
+    display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    padding:10px 2px 13px;gap:8px;scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin
+  }
+  .admin-nav a{scroll-snap-align:start;flex:0 0 auto}
+  .panel-head{align-items:flex-start}
+  .panel-head>div{min-width:0}
+  .panel-head h2{overflow-wrap:anywhere}
+  .table-wrap{border-radius:9px}
+  .table-wrap table{min-width:680px}
+  .inquiry-tools{gap:8px}
+  #dashboard-message{bottom:8px;font-size:12px;line-height:1.45}
+}
+@media(max-width:380px){
+  .brand{font-size:13px}
+  .secure{max-width:90px;text-align:right;line-height:1.4}
+  .panel{padding:13px}
+  .admin-nav a{font-size:10px;padding:9px 10px}
+}
