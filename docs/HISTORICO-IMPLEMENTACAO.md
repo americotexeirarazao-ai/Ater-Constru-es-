@@ -85,3 +85,8 @@ Este registo complementa o [dossier do projecto](PROJECTO-ATER.md). Resume alter
 - O workflow foi simplificado após a primeira definição não produzir uma execução válida.
 - Execução de validação do commit `f4e8a196508d55eb4d53838f908dfbad93a051eb`: **sucesso**.
 - Passaram a verificação de sintaxe dos quatro scripts principais, a leitura do manifesto JSON e a presença dos ficheiros essenciais.
+
+### Expansão das verificações automáticas
+- O workflow passou a verificar a sintaxe dos 10 ficheiros JavaScript do repositório.
+- Confirma também a existência do ícone do manifesto, dos ficheiros obrigatórios e de todos os caminhos declarados na app shell do service worker.
+- Execução `47530721567` no commit `4a2bf584673b88381158ad86ac28b5f858a7b82d`: **sucesso** em todas as etapas.
