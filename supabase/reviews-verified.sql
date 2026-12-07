@@ -30,10 +30,10 @@ alter table public.reviews add constraint reviews_status_check
 create index if not exists idx_reviews_public_rating on public.reviews(professional_id,status,rating);
 create index if not exists idx_review_invites_expiry on public.review_invites(expires_at) where used_at is null;
 
+-- A tabela base fica reservada aos membros com permissões administrativas.
+-- O público (incluindo sessões autenticadas comuns) consulta apenas a vista abaixo.
 drop policy if exists "Public read published professional reviews" on public.reviews;
-create policy "Public read published professional reviews" on public.reviews
-for select to anon, authenticated using (status='published');
-grant select on public.reviews to anon, authenticated;
+revoke select on public.reviews from anon, public;
 
 create or replace function public.create_review_invite(
   p_professional_id uuid,
