@@ -177,3 +177,34 @@ input,select,textarea{border-radius:8px;min-height:43px}textarea{line-height:1.6
   .panel{padding:13px}
   .admin-nav a{font-size:10px;padding:9px 10px}
 }
+
+
+/* Campos administrativos: texto e instruções com contraste reforçado */
+.admin-data-form input,.admin-data-form select,.admin-data-form textarea,
+#login-form input,.inquiry-tools input,.inquiry-tools select{
+  color:#17251f !important;
+  background-color:#fff;
+  font-size:15px;
+  line-height:1.5;
+}
+.admin-data-form input::placeholder,#login-form input::placeholder,
+.inquiry-tools input::placeholder{
+  color:#59675d !important;
+  opacity:1 !important;
+}
+.admin-field>span,#login-form label{
+  color:#26352c;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.45;
+}
+.admin-data-form input:focus,.admin-data-form select:focus,
+.admin-data-form textarea:focus,#login-form input:focus,
+.inquiry-tools input:focus,.inquiry-tools select:focus{
+  border-color:#60783b !important;
+  box-shadow:0 0 0 3px rgba(126,155,62,.16);
+}
+@media(max-width:640px){
+  .admin-data-form input,.admin-data-form select,.admin-data-form textarea,
+  #login-form input,.inquiry-tools input,.inquiry-tools select{font-size:16px;min-height:46px}
+}
