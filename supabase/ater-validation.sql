@@ -112,4 +112,27 @@ select
   else 'Não foi encontrada política de escrita pública para o bucket'
   end
 
+
+union all
+
+select
+  'POLÍTICA STORAGE',
+  'Upload autenticado de fotografias pelo painel ATER',
+  case when exists (
+    select 1 from pg_policies
+    where schemaname = 'storage' and tablename = 'objects'
+      and policyname = 'ATER admins upload professional photos'
+      and cmd = 'INSERT' and 'authenticated' = any(roles)
+      and coalesce(with_check, '') ilike '%has_ater_permission%'
+  ) then 'OK' else 'FALTA' end,
+  case when exists (
+    select 1 from pg_policies
+    where schemaname = 'storage' and tablename = 'objects'
+      and policyname = 'ATER admins upload professional photos'
+      and cmd = 'INSERT' and 'authenticated' = any(roles)
+      and coalesce(with_check, '') ilike '%has_ater_permission%'
+  ) then 'O painel pode carregar fotos com permissão professionals.update'
+  else 'Executar/actualizar professional-photo-upload-security.sql após ater-platform.sql'
+  end
+
 order by categoria, componente;
