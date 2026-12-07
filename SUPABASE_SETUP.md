@@ -61,7 +61,7 @@ A fotografia só aparece quando também autorizou a divulgação da fotografia (
 
 ## 5. Segurança do envio público de fotografias
 
-O envio de fotografias de profissionais foi separado do acesso directo ao Storage. A migração `professional-photo-upload-security.sql` remove a política antiga de upload público directo, mantém o bucket com limite de 3 MB e cria um limitador por hash de IP (máximo de 3 envios por hora). A Edge Function `upload-professional-photo` valida o desafio Cloudflare Turnstile, a origem do site, o tamanho, o MIME e a assinatura real do ficheiro antes de guardar a imagem com credenciais apenas do servidor.
+O envio de fotografias de profissionais foi separado do acesso directo ao Storage. A migração `professional-photo-upload-security.sql` remove a política antiga de upload público directo, mantém o bucket com limite de 3 MB e cria um limitador por hash de IP (máximo de 3 envios por hora). Também mantém o upload do painel administrativo disponível apenas para utilizadores autenticados com a permissão `professionals.update`; visitantes anónimos não podem carregar ficheiros directamente para o bucket. A Edge Function `upload-professional-photo` valida o desafio Cloudflare Turnstile, a origem do site, o tamanho, o MIME e a assinatura real do ficheiro antes de guardar a imagem com credenciais apenas do servidor.
 
 **Activação obrigatória antes de aceitar fotografias:**
 
