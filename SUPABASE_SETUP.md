@@ -79,7 +79,7 @@ O envio de fotografias de profissionais foi separado do acesso directo ao Storag
 
 Até concluir estes passos, a inscrição sem fotografia continua disponível, mas o envio de fotografia fica bloqueado de propósito. Não reactivar a política antiga de upload público.
 
-**Avaliações públicas:** a migração `reviews-verified.sql` expõe os comentários publicados através da vista `public_professional_reviews`, que contém apenas nome público, classificação, comentário e data. A tabela interna `reviews` mantém os campos de moderação e convite fora do acesso anónimo. Se já executou uma versão anterior desta migração, execute novamente a versão actualizada do ficheiro para aplicar esta restrição.
+**Avaliações públicas:** a migração `reviews-verified.sql` expõe os comentários publicados através da vista `public_professional_reviews`, que contém apenas nome público, classificação, comentário e data. A tabela interna `reviews` fica reservada aos membros com permissões administrativas; visitantes e sessões autenticadas comuns só consultam os campos publicados através da vista. Se já executou uma versão anterior desta migração, execute novamente a versão actualizada do ficheiro para aplicar esta restrição.
 
 ## 6. Armazenamento de fotografias
 
