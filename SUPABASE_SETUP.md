@@ -28,6 +28,7 @@ Abra **SQL Editor → New query**. Execute os ficheiros abaixo, um de cada vez, 
 | 9 | `professional-task-assignment.sql` | Atribuição individual de tarefas; depende de `work-teams-tasks.sql` e da tabela de profissionais. |
 | 10 | `project-cost-planning.sql` | Planeamento informativo de custos; depende da estrutura de projectos, clientes e tarefas. |
 | 11 | `reviews-verified.sql` | Convites e moderação de avaliações; depende de `ater-platform.sql` e `professionals-profile-cv.sql`. |
+| 12 | `professional-photo-upload-security.sql` | Bloqueia uploads públicos directos e permite uploads do painel apenas a membros autenticados com `professionals.update`; depende de `ater-platform.sql` e `professionals-profile-cv.sql`. Execute depois de configurar os secrets e publicar a Edge Function indicada na secção 5. |
 
 **Importante sobre o directório:** `professionals-profile-cv.sql` cria a vista completa `public_professionals`, incluindo os campos de perfil autorizados. O ficheiro `public-professionals.sql` também contém actualmente a definição completa e pode ser executado depois da migração 5 para reaplicar/actualizar a vista. Antes de executar, confirme que está a usar a versão actual da branch `main` e que as migrações que criam as colunas já foram aplicadas.
 
@@ -71,7 +72,7 @@ O envio de fotografias de profissionais foi separado do acesso directo ao Storag
    - `TURNSTILE_SECRET_KEY` = secret key do Turnstile.
    - `TURNSTILE_EXPECTED_HOSTNAME` = `americotexeirarazao-ai.github.io`.
    - `UPLOAD_IP_HASH_SECRET` = segredo aleatório longo, diferente das outras chaves.
-4. No Supabase, executar `supabase/professional-photo-upload-security.sql` depois de `professionals-profile-cv.sql`.
+5. Publicar a Edge Function e configurar os secrets antes de activar o fluxo de fotografias. Depois, no Supabase, executar `supabase/professional-photo-upload-security.sql` (migração 12 da tabela acima), sempre depois de `ater-platform.sql` e `professionals-profile-cv.sql`.
 5. Publicar a função a partir da raiz do repositório com Supabase CLI: `supabase functions deploy upload-professional-photo --project-ref neqkpdgcmjxqmvriiyag`. O ficheiro `supabase/config.toml` desactiva a verificação JWT automática só para esta função; a função valida origem, Turnstile e limites próprios.
 6. Configurar os secrets no painel **Edge Functions → Secrets** ou com Supabase CLI. Com CLI, usar `supabase secrets set TURNSTILE_SECRET_KEY=... TURNSTILE_EXPECTED_HOSTNAME=americotexeirarazao-ai.github.io UPLOAD_IP_HASH_SECRET=...` (não colocar valores reais em commits, mensagens ou capturas de ecrã).
 7. Testar: upload válido; ficheiro falso renomeado para JPG; ficheiro acima de 3 MB; token Turnstile inválido; quarto envio no mesmo período; e inscrição sem fotografia.
