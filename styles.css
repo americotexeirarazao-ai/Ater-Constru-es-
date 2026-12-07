@@ -513,3 +513,45 @@ body{background:#07170f;color:#f5f7f1}
   }
   .menu-toggle:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 }
+
+
+/* Campos de formulário: contraste e leitura melhorados */
+input, select, textarea{
+  color:#17251f;
+  font-size:15px;
+  line-height:1.5;
+}
+input::placeholder, textarea::placeholder{
+  color:#59675d !important;
+  opacity:1 !important;
+}
+select:invalid, select option[value=""]{color:#59675d}
+label{
+  color:#26352c;
+}
+input:focus, select:focus, textarea:focus{
+  border-color:#60783b !important;
+  box-shadow:0 0 0 3px rgba(126,155,62,.16);
+}
+input:disabled, select:disabled, textarea:disabled{
+  color:#59675d;
+  opacity:1;
+}
+@media(max-width:640px){
+  input, select, textarea{font-size:16px;min-height:46px}
+  input::placeholder, textarea::placeholder{font-size:14px}
+}
+body .register-form label{font-size:13px;color:#26352c;line-height:1.45}
+body .register-form input, body .register-form select, body .register-form textarea{
+  color:#17251f;background:#fff;font-size:15px;min-height:46px;
+}
+body .register-form input::placeholder, body .register-form textarea::placeholder{
+  color:#59675d !important;opacity:1 !important;
+}
+body .cv-panel label{font-size:13px;color:#26352c;line-height:1.45}
+body .cv-panel input, body .cv-panel textarea{
+  color:#17251f;background:#fff;font-size:15px;min-height:46px;
+}
+body .cv-panel input::placeholder, body .cv-panel textarea::placeholder{
+  color:#59675d !important;opacity:1 !important;
+}
