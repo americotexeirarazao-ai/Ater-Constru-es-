@@ -102,6 +102,16 @@ grant execute on function public.create_review_invite(uuid,text,uuid) to authent
 revoke all on function public.submit_verified_review(text,text,integer,text) from public;
 grant execute on function public.submit_verified_review(text,text,integer,text) to anon, authenticated;
 
+-- A tabela reviews contém campos internos de moderação e ligação ao convite.
+-- Visitantes anónimos recebem apenas os campos explicitamente publicados nesta vista.
+create or replace view public.public_professional_reviews as
+select id, professional_id, reviewer_name, rating, comment, created_at
+from public.reviews
+where status = 'published';
+
+revoke select on public.reviews from anon, public;
+grant select on public.public_professional_reviews to anon, authenticated;
+
 create or replace view public.public_professional_ratings as
 select professional_id, count(*)::integer as review_count, round(avg(rating)::numeric,1) as average_rating
 from public.reviews where status='published'
