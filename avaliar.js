@@ -10,7 +10,7 @@
       const data=new FormData(form);
       const {error}=await db.rpc("submit_verified_review",{p_token:token,p_reviewer_name:String(data.get("reviewer_name")||"").trim(),p_rating:Number(data.get("rating")),p_comment:String(data.get("comment")||"").trim()});
       if(error)throw error;
-      form.reset();form.hidden=true;message.textContent="Obrigado! A sua avaliação foi recebida e ficará pendente de revisão pela equipa ATER.";
+      form.reset();form.hidden=true;history.replaceState(null,"",location.pathname);message.textContent="Obrigado! A sua avaliação foi recebida e ficará pendente de revisão pela equipa ATER.";
     }catch(error){message.textContent=error.message||"Não foi possível enviar. Confirme o convite e tente novamente.";button.disabled=false;}
   });
 })();
