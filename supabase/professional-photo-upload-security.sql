@@ -5,6 +5,17 @@
 
 drop policy if exists "Public professional photo upload" on storage.objects;
 
+-- O envio directo continua bloqueado para visitantes. O painel autenticado pode
+-- carregar fotografias apenas quando a conta tem permissão para actualizar profissionais.
+drop policy if exists "ATER admins upload professional photos" on storage.objects;
+create policy "ATER admins upload professional photos" on storage.objects
+for insert to authenticated
+with check (
+  bucket_id = 'ater-professional-photos'
+  and lower(storage.extension(name)) in ('jpg','jpeg','png','webp')
+  and public.has_ater_permission('professionals.update')
+);
+
 create table if not exists public.professional_photo_upload_limits (
   ip_hash text primary key check (char_length(ip_hash) = 64),
   window_started_at timestamptz not null default now(),
